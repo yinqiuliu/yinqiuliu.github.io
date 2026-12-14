@@ -25,11 +25,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout 🛎️
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
     - name: Setup Ruby
       uses: ruby/setup-ruby@v1
       with:
-        ruby-version: '3.2.1'
+        ruby-version: '3.3'
         bundler-cache: true
     - name: Load last published bibliography
       if: github.event_name != 'pull_request'
@@ -57,6 +57,7 @@ jobs:
       run: |
         npm install -g mermaid.cli
         bundle exec jekyll build
+        python3 _academic/check_output.py
     - name: Deploy 🚀
       if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
       uses: JamesIves/github-pages-deploy-action@v4

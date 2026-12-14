@@ -7,11 +7,8 @@
 name: Deploy Jekyll site to Pages
 
 on:
-  # Runs on pushes targeting the default branch
-  push:
-    branches: ["master"]
-
-  # Allows you to run this workflow manually from the Actions tab
+  # The deploy workflow publishes gh-pages on pushes and Scholar refreshes.
+  # Retain this alternative for a manual Pages deployment.
   workflow_dispatch:
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
@@ -29,6 +26,7 @@ concurrency:
 jobs:
   # Build job
   build:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -36,9 +34,22 @@ jobs:
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.1' # Not needed with a .ruby-version file
+          ruby-version: '3.3' # Not needed with a .ruby-version file
           bundler-cache: true # runs 'bundle install' and caches installed gems automatically
           cache-version: 0 # Increment this number if you need to re-download cached gems
+      - name: Load last published bibliography
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: _publication_cache
+          sparse-checkout: |
+            assets/academic/scholar.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Render profile and archive
+        run: |
+          python3 _academic/sync.py
+          python3 _academic/build.py
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v5
@@ -47,6 +58,8 @@ jobs:
         run: bundle exec jekyll build --baseurl "${{ steps.pages.outputs.base_path }}"
         env:
           JEKYLL_ENV: production
+      - name: Check generated pages
+        run: python3 _academic/check_output.py
       - name: Upload artifact
         # Automatically uploads an artifact from the './_site' directory by default
         uses: actions/upload-pages-artifact@v3
