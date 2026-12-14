@@ -58,33 +58,6 @@
       "source": "Paper · Fig. 3"
     },
     {
-      "title": "Covert Prompt Transmission for Secure Large Language Model Services",
-      "authors": "Ruichen Zhang, Yinqiu Liu, Shunpu Tang, Jiacheng Wang, Dusit Niyato, Geng Sun, Yonghui Li, Sumei Sun",
-      "year": 2026,
-      "venue": "IEEE Journal on Selected Areas in Communications",
-      "label": "JSAC",
-      "kind": "Journal",
-      "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=KCdBiSMAAAAJ&citation_for_view=KCdBiSMAAAAJ:blknAaTinKkC",
-      "doi": "https://doi.org/10.1109/JSAC.2025.3647412",
-      "db": "https://dblp.org/rec/journals/jsac/ZhangLTWNSLS26",
-      "fig": "covert",
-      "caption": "Prompt transmission between an edge agent and a language model",
-      "source": "Research presentation"
-    },
-    {
-      "title": "Justitia: An Incentive Mechanism Towards the Fairness of Cross-Shard Transactions",
-      "authors": "Jian Zheng, Huawei Huang, Yinqiu Liu, Taotao Li, Hong-Ning Dai, Zibin Zheng",
-      "year": 2025,
-      "venue": "IEEE Conference on Computer Communications",
-      "label": "INFOCOM",
-      "kind": "Conference",
-      "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=KCdBiSMAAAAJ&citation_for_view=KCdBiSMAAAAJ:TQgYirikUcIC",
-      "db": "https://dblp.org/rec/conf/infocom/ZhengHLLDZ25",
-      "fig": "just",
-      "caption": "How a cross-shard transaction is processed",
-      "source": "Paper · Fig. 1"
-    },
-    {
       "title": "Cross-Modal Generative Semantic Communications for Mobile AIGC: Joint Semantic Encoding and Prompt Engineering",
       "authors": "Yinqiu Liu, Hongyang Du, Dusit Niyato, Jiawen Kang, Zehui Xiong, Shiwen Mao, Ping Zhang, Xuemin Shen",
       "year": 2024,
@@ -114,6 +87,35 @@
       "source": "Paper · Fig. 1"
     },
     {
+      "title": "Covert Prompt Transmission for Secure Large Language Model Services",
+      "authors": "Ruichen Zhang, Yinqiu Liu, Shunpu Tang, Jiacheng Wang, Dusit Niyato, Geng Sun, Yonghui Li, Sumei Sun",
+      "year": 2026,
+      "venue": "IEEE Journal on Selected Areas in Communications",
+      "label": "JSAC",
+      "kind": "Journal",
+      "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=KCdBiSMAAAAJ&citation_for_view=KCdBiSMAAAAJ:blknAaTinKkC",
+      "doi": "https://doi.org/10.1109/JSAC.2025.3647412",
+      "db": "https://dblp.org/rec/journals/jsac/ZhangLTWNSLS26",
+      "fig": "covert",
+      "caption": "Prompt transmission between an edge agent and a language model",
+      "source": "Research presentation"
+    },
+    {
+      "title": "Secure Multi-LLM Agentic AI and Agentification for Edge General Intelligence by Zero-Trust: A Survey",
+      "authors": "Yinqiu Liu, Ruichen Zhang, Haoxiang Luo, Yijing Lin, Geng Sun, Dusit Niyato, Hongyang Du, Zehui Xiong, Yonggang Wen, Abbas Jamalipour, Dong In Kim, Ping Zhang",
+      "year": 2025,
+      "venue": "ACM Computing Surveys",
+      "label": "ACM CSUR",
+      "kind": "Preprint",
+      "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=KCdBiSMAAAAJ&citation_for_view=KCdBiSMAAAAJ:ZHo1McVdvXMC",
+      "arxiv": "https://arxiv.org/abs/2508.19870",
+      "db": "https://dblp.org/rec/journals/corr/abs-2508-19870",
+      "fig": "survey",
+      "caption": "Zero-trust architecture for edge agents",
+      "source": "Research presentation",
+      "status": "Major revision"
+    },
+    {
       "title": "Enhancing Deep Reinforcement Learning: A Tutorial on Generative Diffusion Models in Network Optimization",
       "authors": "Hongyang Du, Ruichen Zhang, Yinqiu Liu, Jiacheng Wang, Yijing Lin, Zonghang Li, Dusit Niyato, Jiawen Kang, Zehui Xiong, Shuguang Cui, Bo Ai, Haibo Zhou, Dong In Kim",
       "year": 2024,
@@ -128,32 +130,60 @@
       "source": "Research presentation"
     },
     {
-      "title": "Secure Multi-LLM Agentic AI and Agentification for Edge General Intelligence by Zero-Trust: A Survey",
-      "authors": "Yinqiu Liu, Ruichen Zhang, Haoxiang Luo, Yijing Lin, Geng Sun, Dusit Niyato, Hongyang Du, Zehui Xiong, Yonggang Wen, Abbas Jamalipour, Dong In Kim, Ping Zhang",
-      "year": 2025,
-      "venue": "arXiv preprint · 2508.19870",
-      "label": "Preprint",
-      "kind": "Preprint",
-      "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=KCdBiSMAAAAJ&citation_for_view=KCdBiSMAAAAJ:ZHo1McVdvXMC",
-      "arxiv": "https://arxiv.org/abs/2508.19870",
-      "db": "https://dblp.org/rec/journals/corr/abs-2508-19870",
-      "fig": "survey",
-      "caption": "Zero-trust architecture for edge agents",
-      "source": "Research presentation"
+      "title": "Edge Large AI Model Agent-Empowered Cognitive Multimodal Semantic Communication",
+      "authors": "Yan Sun, Yinqiu Liu, Shaoyong Guo, Xuesong Qiu, Jiewei Chen, Jiakai Hao, Dusit Niyato",
+      "year": 2026,
+      "venue": "IEEE Transactions on Mobile Computing",
+      "label": "TMC",
+      "kind": "Journal",
+      "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=KCdBiSMAAAAJ&citation_for_view=KCdBiSMAAAAJ:2P1L_qKh6hAC",
+      "db": "https://dblp.org/rec/journals/tmc/SunLGQCHN26",
+      "fig": "yantmc",
+      "doi": "https://doi.org/10.1109/TMC.2025.3590723",
+      "caption": "Architecture of a cognitive semantic communication agent",
+      "source": "Paper · Fig. 2"
     },
     {
-      "title": "DWM-RO: Decentralized World Models with Reasoning Offloading for SWIPT-enabled Satellite-Terrestrial HetNets",
-      "authors": "Guangyuan Liu, Yinqiu Liu, Ruichen Zhang, Dusit Niyato, Jiawen Kang, Sumei Sun, Abbas Jamalipour, Ping Zhang",
+      "title": "Justitia: An Incentive Mechanism Towards the Fairness of Cross-Shard Transactions",
+      "authors": "Jian Zheng, Huawei Huang, Yinqiu Liu, Taotao Li, Hong-Ning Dai, Zibin Zheng",
       "year": 2025,
-      "venue": "arXiv preprint · 2511.05972",
-      "label": "Preprint",
-      "kind": "Preprint",
-      "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=KCdBiSMAAAAJ&citation_for_view=KCdBiSMAAAAJ:nb7KW1ujOQ8C",
-      "arxiv": "https://arxiv.org/abs/2511.05972",
-      "db": "https://dblp.org/rec/journals/corr/abs-2511-05972",
-      "fig": "dwm",
-      "caption": "Satellite and terrestrial network model",
-      "source": "Manuscript · Fig. 1"
+      "venue": "IEEE Conference on Computer Communications",
+      "label": "INFOCOM",
+      "kind": "Conference",
+      "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=KCdBiSMAAAAJ&citation_for_view=KCdBiSMAAAAJ:TQgYirikUcIC",
+      "db": "https://dblp.org/rec/conf/infocom/ZhengHLLDZ25",
+      "fig": "just",
+      "caption": "How a cross-shard transaction is processed",
+      "source": "Paper · Fig. 1"
+    },
+    {
+      "title": "Generative AI Agents With Large Language Model for Satellite Networks via a Mixture of Experts Transmission",
+      "authors": "Ruichen Zhang, Hongyang Du, Yinqiu Liu, Dusit Niyato, Jiawen Kang, Zehui Xiong, Abbas Jamalipour, Dong In Kim",
+      "year": 2024,
+      "venue": "IEEE Journal on Selected Areas in Communications",
+      "label": "JSAC",
+      "kind": "Journal",
+      "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=KCdBiSMAAAAJ&citation_for_view=KCdBiSMAAAAJ:qxL8FJ1GzNcC",
+      "db": "https://dblp.org/rec/journals/jsac/ZhangDLNKXJK24",
+      "fig": "satjsac",
+      "doi": "https://doi.org/10.1109/JSAC.2024.3459037",
+      "caption": "A generative AI agent for satellite network optimization",
+      "source": "Preprint · Fig. 1",
+      "arxiv": "https://arxiv.org/abs/2404.09134"
+    },
+    {
+      "title": "Generative AI Based Secure Wireless Sensing for ISAC Networks",
+      "authors": "Jiacheng Wang, Hongyang Du, Yinqiu Liu, Geng Sun, Dusit Niyato, Shiwen Mao, Dong In Kim, Xuemin Shen",
+      "year": 2025,
+      "venue": "IEEE Transactions on Information Forensics and Security",
+      "label": "TIFS",
+      "kind": "Journal",
+      "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=KCdBiSMAAAAJ&citation_for_view=KCdBiSMAAAAJ:L8Ckcad2t8MC",
+      "db": "https://dblp.org/rec/journals/tifs/WangDLSNMKS25",
+      "fig": "tifs",
+      "doi": "https://doi.org/10.1109/TIFS.2025.3570202",
+      "caption": "USRP testbed for secure wireless sensing",
+      "source": "Research presentation"
     }
   ],
   "education": [
@@ -205,44 +235,6 @@
       "https://www.skku.edu/eng/"
     ]
   ],
-  "positions": [
-    [
-      "ntu",
-      "Nanyang Technological University",
-      "Research Fellow",
-      "Seatrium New Energy Laboratory",
-      "Mar 2026 – Present",
-      "Singapore",
-      "https://www.ntu.edu.sg/"
-    ],
-    [
-      "sysu",
-      "Sun Yat-sen University",
-      "Research Intern · Part-time, remote",
-      "Prof. Huawei Huang and Prof. Zibin Zheng",
-      "Jan – Dec 2022",
-      "Guangzhou, China",
-      "https://www.sysu.edu.cn/"
-    ],
-    [
-      "sustech",
-      "Southern University of Science and Technology",
-      "Research Intern",
-      "Prof. Quan Chen",
-      "Mar – Jun 2021",
-      "Shenzhen, China",
-      "https://www.sustech.edu.cn/"
-    ],
-    [
-      "ucla",
-      "University of California, Los Angeles",
-      "Research Intern · Remote",
-      "Prof. Lei He",
-      "Jul 2020 – Feb 2021",
-      "Los Angeles, USA",
-      "https://www.ucla.edu/"
-    ]
-  ],
   "news": [
     [
       "Dec 2026",
@@ -262,7 +254,25 @@
     ]
   ],
   "intro": [
-    "I am a researcher at Nanyang Technological University, Singapore. I develop AI agents for wireless networks and energy systems.",
-    "At the Seatrium New Energy Laboratory, I use digital twins to test how changes in a shipyard’s operating schedule affect electricity demand and cost. I also study how agents turn user requests into network decisions."
-  ]
+    "I am a Research Fellow in the College of Computing and Data Science at Nanyang Technological University, Singapore.",
+    "My research focuses on agentic AI for networking and networking for agentic AI."
+  ],
+  "directions": [
+    {
+      "title": "Agentic AI for Networking",
+      "summary": "I develop AI agents that translate user requests into scheduling and resource allocation decisions in wireless networks.",
+      "paper": "jsac"
+    },
+    {
+      "title": "Networking for Agentic AI",
+      "summary": "I design communication protocols that help AI agents share information securely and coordinate over bandwidth-limited wireless links.",
+      "paper": "covert"
+    }
+  ],
+  "roles": {
+    "9ZlFYXVOiuMC": "Co-first author",
+    "blknAaTinKkC": "Corresponding author",
+    "b0M2c_1WBrUC": "Corresponding author",
+    "nb7KW1ujOQ8C": "Co-first author"
+  }
 }

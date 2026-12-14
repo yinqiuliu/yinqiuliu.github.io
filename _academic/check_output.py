@@ -26,7 +26,7 @@ class Page(HTMLParser):
         for attr in ['src','href']:
             val=attrs.get(attr) or ''
             if val.startswith('/assets/academic/'):
-                self.assets.add(val)
+                self.assets.add(val.split('?',1)[0])
 
 home=Page('index.html')
 archive=Page('publications/index.html')
@@ -34,6 +34,8 @@ cv=Page('cv/index.html')
 selected=json.loads((root/'_academic/identity.json').read_text())['selected']
 papers=json.loads((site/'assets/academic/scholar.json').read_text())
 assert 'home' in home.ids and 'publications' in archive.ids and 'cv' in cv.ids
+assert 'experience' not in home.ids and 'visits' in home.ids and 'education' in home.ids
+assert home.classes.count('direction')==2
 assert len(selected)==home.classes.count('thumb')==home.classes.count('tag')
 assert all('/assets/academic/'+p['fig']+'.webp' in home.assets for p in selected)
 assert archive.classes.count('record')==len(papers) and not any(a.endswith('.webp') for a in archive.assets)

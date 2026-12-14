@@ -16,7 +16,7 @@ icons=json.loads((HERE/'icons.json').read_text())
 scholar='https://scholar.google.com/citations?user=KCdBiSMAAAAJ&hl=en'
 github='https://github.com/Lancelot1998'
 email='yinqiu.liu@ntu.edu.sg'
-brand='''<svg viewBox="0 0 43 45" aria-hidden="true" fill="#006688"><path d="M6 39 13 17 32 7 38 33 13 17" fill="none" stroke="#006688" stroke-width="2"/><circle cx="6" cy="39" r="5.8" fill="#009bad"/><circle cx="13" cy="17" r="5.8"/><circle cx="32" cy="7" r="5.8" fill="#009bad"/><circle cx="37" cy="33" r="5.8"/></svg>'''
+brand='''<span class="netai" aria-hidden="true"><svg viewBox="0 0 27 27" fill="none"><path d="M4 23V4L23 23V4" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round"/><g fill="#008ea8" stroke="#fff" stroke-width="1.1"><circle cx="4" cy="23" r="4"/><circle cx="23" cy="4" r="4"/></g></svg>et<span>AI</span></span>'''
 def icon(key):
     return f'<svg class="ic {key}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">{icons[key]}</svg>'
 @lru_cache(None)
@@ -32,13 +32,25 @@ def dest(key):
 def external(link,label,cls='',arr=True):
     assert urlparse(link).scheme=='https'
     return f'<a class="{cls}" href="{h(link)}" target="_blank" rel="noopener noreferrer">{h(label)}'+(' '+icon('up') if arr else '')+'</a>'
+def role_note(p):
+    key=p.get('link','').rsplit(':',1)[-1]
+    role=profile['roles'].get(key)
+    return f' <span class="authorship">({h(role)})</span>' if role else ''
 def authors(p):
-    return h(p['authors']).replace('Yinqiu Liu','<b>Yinqiu Liu</b>')
+    return h(p['authors']).replace('Yinqiu Liu','<b>Yinqiu Liu</b>'+role_note(p))
+def direction(r):
+    return f"""<article class="direction"><a href="#paper-{r['paper']}"><img src="{asset('agents')}" alt="" width="230" height="230"><h3>{h(r['title'])}</h3></a><p>{h(r['summary'])}</p></article>"""
+def research_intro():
+    text=h(profile['intro'][1])
+    for r in profile['directions']:
+        term=h(r['title'].replace('Agentic','agentic').replace('Networking','networking'))
+        text=text.replace(term,'<strong>'+term+'</strong>')
+    return text
 more=f'<a class="more" href="{dest("publications")}">All publications {icon("right")}</a>'
 menu=[('about','About'),('research','Research'),('education','Education'),('publications','Publications'),('service','Service')]
 def header():
     return f'''<a class="skip" href="#main">Skip to content</a><header><div class="shell head">
-<a class="brand" href="{dest('about')}">{brand} Yinqiu Liu</a>
+<a class="brand" aria-label="NetAI · Yinqiu Liu" href="{dest('about')}">{brand} Yinqiu Liu</a>
 <nav aria-label="Main navigation"><div class="navlinks" id="navlinks">''' + ''.join(f'<a href="{dest(k)}" data-for="{k}">{v}</a>' for k,v in menu)+f'''</div>
 <a class="cv-link" href="{dest('cv')}" data-for="cv">CV {icon('up')}</a>
 <button id="menu" aria-label="Open navigation" aria-expanded="false" aria-controls="navlinks">{icon('menu')}</button></nav></div></header>'''
@@ -46,28 +58,29 @@ def aside():
     return f'''<aside aria-label="Yinqiu Liu">
 <div class="photo"><img src="{asset('portrait')}" alt="Yinqiu Liu at UCLA" fetchpriority="high"></div>
 <div><div class="name"><b>Yinqiu Liu</b><span lang="zh-Hans">刘寅秋</span></div>
-<strong class="role">Researcher</strong><p class="affil">College of Computing and Data Science<br>Nanyang Technological University<br>Singapore</p></div>
+<strong class="role">Research Fellow</strong><p class="affil">College of Computing and Data Science<br>Nanyang Technological University<br>Singapore</p></div>
 <div class="contact"><a href="mailto:{email}">{icon('mail')} {email}</a>
 <a target="_blank" rel="noopener noreferrer" href="{h(scholar)}">{icon('school')} Google Scholar</a>
 <a target="_blank" rel="noopener noreferrer" href="{github}">{icon('github')} GitHub</a></div></aside>'''
 def schools(key,title,anchor):
     rows=[]
     for logo,place,degree,host,dates,city,url in profile[key]:
-        label={'education':'Advisor · ','visits':'Host · ','positions':''}[key]
+        label={'education':'Advisor · ','visits':'Host · '}[key]
         rows.append(f'''<li class="school"><img class="{logo}" loading="lazy" src="{asset(logo)}" alt="">
 <div><h3>{external(url,place,arr=False)}</h3><p>{h(degree)}</p><span class="mentor">{label}{h(host)}</span></div>
 <div class="loc"><time>{h(dates)}</time><span>{h(city)}</span></div></li>''')
     return f'<section data-tab="education" id="{anchor}"><h2>{title}</h2><ul class="schools">'+''.join(rows)+'</ul></section>'
 def paper(p):
     preprint=p['kind']=='Preprint'
-    label='arXiv' if preprint else 'IEEE '+p['label']
+    label=p['label'] if p['label'].startswith('ACM ') else ('arXiv' if preprint else 'IEEE '+p['label'])
+    category='Conference' if p['kind']=='Conference' else p.get('status',p['kind'])
     links=''.join(external(p[k],txt) for k,txt in [('doi','DOI'),('arxiv','arXiv'),('link','Scholar')] if p.get(k))
     fig=p['fig']
     title=external(p.get('doi') or p.get('arxiv') or p['link'],p['title'],arr=False) if p.get('link') else h(p['title'])
     act=links or f'<button data-figure="art-{fig}">View figure</button>'
     return f'''<article class="paper" id="paper-{fig}">
 <button class="thumb" aria-label="Enlarge figure for {h(p['title'])}" data-figure="art-{fig}"><img id="art-{fig}" src="{asset(fig)}" loading="lazy" alt="{h(p['caption'])}" data-credit="{h(p['source'])}"><span>Enlarge {icon('plus')}</span></button>
-<div><div class="meta"><span class="tag {p['kind'].lower()}">{h(label)}</span><span>{p['year']} &nbsp;·&nbsp; {h(p.get('status',p['kind']))}</span></div>
+<div><div class="meta"><span class="tag {p['kind'].lower()}">{h(label)}</span><span>{p['year']} &nbsp;·&nbsp; {h(category)}</span></div>
 <h3>{title}</h3><p class="authors">{authors(p)}</p><p class="venue">{h(p['venue'])}</p><div class="actions">{act}</div></div></article>'''
 services=[
  ('2026','Lead chair, IEEE GLOBECOM workshop on agentic AI for wireless networks'),
@@ -78,7 +91,7 @@ services=[
 honors=[('2026','IEEE Signal Processing Society Scholarship'),
  ('2026','Outstanding Paper Award, IEEE CBDCom'),
  ('2025','IEEE Vehicular Technology Society Student Scholarship Award'),
- ('2025','Best Paper Awards at IEEE WCSP, IEEE AIoTC and IEEE IWCMC'),
+ ('2025','Best Paper Awards at IEEE WCSP and IEEE IWCMC'),
  ('2025','First place, IEEE ComSoc SPCC Student Competition'),
  ('2024','Silver Award, IEEE ComSoc SocMeta Student Competition'),
  ('2020','First-Class Outstanding Undergraduate Thesis, Jiangsu Province, China')]
@@ -94,16 +107,13 @@ def rows(items,limit=0):
     return '<ul class="rows">'+result+'</ul>'
 def home():
     intro=h(profile['intro'][0]).replace('Nanyang Technological University',external('https://www.ntu.edu.sg/','Nanyang Technological University',arr=False))
-    intro2=h(profile['intro'][1]).replace('digital twins','<strong>digital twins</strong>')
     return f'''<div id="home" class="home">{aside()}<div class="bodycol">
-<section data-tab="about" id="about"><h1>About me</h1><p>{intro}</p><p>{intro2}</p></section>
+<section data-tab="about" id="about"><h1>Bio</h1><p>{intro} {research_intro()}</p></section>
 <section data-tab="research" id="research"><h2>Research interests</h2>
-<div class="interests"><img src="{asset('research')}" width="2172" height="724" alt="An agent network, a shipyard beside its digital twin, and a wireless base station">
-<div class="topics"><a href="#paper-jsac">Agentic AI</a><a href="#paper-seed">Digital twins</a><a href="#paper-ton">Wireless networks</a></div></div></section>
+<div class="directions">{''.join(direction(r) for r in profile['directions'])}</div></section>
 <section data-tab="research" id="news"><div class="sectionhead"><h2>News</h2><button id="more-news" aria-expanded="false" aria-controls="news-list"><span>More news</span> {icon('down')}</button></div><div id="news-list">{rows(news,4)}</div></section>
 {schools('education','Education','education')}
 {schools('visits','Research visits','visits')}
-{schools('positions','Research experience','experience')}
 <section data-tab="publications" id="selected"><div class="sectionhead"><h2>Selected publications</h2>{more}</div>
 <div class="papers">{''.join(paper(p) for p in profile['selected'])}</div>
 <a class="more" href="{dest('publications')}">Browse all {len(records)} records {icon('right')}</a></section>
@@ -123,7 +133,7 @@ def archive():
             if r['year']!=y:continue
             assert r['kind'] in ('Journal','Conference','Preprint','Other') and isinstance(y,int)
             assert urlparse(r['link']).netloc=='scholar.google.com'
-            group.append(f'''<li class="record" data-kind="{r['kind']}" data-year="{y}"><div><strong>{h(r['label'])}</strong> <small>{r['kind']}</small></div>
+            group.append(f'''<li class="record" data-kind="{r['kind']}" data-year="{y}"><div><strong{' class="infocom"' if r['label']=='INFOCOM' else ''}>{h(r['label'])}</strong> <small>{r['kind']}</small></div>
 <div><h3>{external(r['link'],r['title'],arr=False)}</h3> <p class="authors">{authors(r)}</p> <p class="venue">{h(r['venue'])}</p></div>{icon('up')}</li>''')
         groups.append(f'<section class="yearblock"><h2>{y}</h2><ul class="group">'+''.join(group)+'</ul></section>')
     return f'''<div class="wide" id="publications"><div class="sectionhead"><h1>Publications</h1>{external(scholar,'Google Scholar')}</div>
@@ -135,12 +145,12 @@ def archive():
 {''.join(groups)}<p class="subtle">Source · {external(scholar,'Google Scholar')} &nbsp;·&nbsp; Bibliographic details from {external('https://dblp.org/pid/239/3478.html','DBLP')} and publisher records.</p></div>'''
 def cv():
     entries=''
-    for k,t in [('positions','Research experience'),('education','Education'),('visits','Research visits')]:
+    for k,t in [('education','Education'),('visits','Research visits')]:
         entries+=f'<h2>{t}</h2>'+rows([(d,degree+' · '+place+' · '+mentor) for _,place,degree,mentor,d,_,_ in profile[k]])
-    items=''.join('<li>'+ (external(p['link'],p['title'],arr=False) if p.get('link') else h(p['title']))+'. <i>'+h(p['venue'])+'</i>, '+str(p['year'])+(' · Accepted' if p.get('status') else '')+'.</li>' for p in profile['selected'])
+    items=''.join('<li>'+ (external(p['link'],p['title'],arr=False) if p.get('link') else h(p['title']))+'. <i>'+h(p['venue'])+'</i>, '+str(p['year'])+(' · '+h(p['status']) if p.get('status') and p['kind']!='Conference' else '')+role_note(p)+'.</li>' for p in profile['selected'])
     return f'''<div id="cv" class="wide"><div class="sectionhead"><h1>Yinqiu Liu <span lang="zh-Hans">刘寅秋</span></h1><button class="print" id="print">{icon('print')} Print / PDF</button></div>
 <p class="subtle">Research Fellow · Nanyang Technological University, Singapore<br><a href="mailto:{email}">{email}</a> · {external(scholar,'Google Scholar')}</p>
-<h2>Research</h2><p>{h(profile['intro'][0])} {h(profile['intro'][1])}</p>
+<h2>Research</h2><p>{research_intro()}</p><p>{' '.join(h(r['summary']) for r in profile['directions'])}</p>
 {entries}<h2>Selected publications and preprints</h2><ol>{items}</ol>{more}
 <h2>Academic service</h2>{rows(services)}<h2>Selected honors</h2>{rows(honors)}</div>'''
 def page(key):
@@ -150,14 +160,14 @@ def page(key):
         js='<script>'+(FILES/'site.js').read_text()+'</script>'
         body=home()+archive()+cv()
     else:
-        css='<link rel="stylesheet" href="/assets/academic/site.css">'
+        css='<link rel="stylesheet" href="/assets/academic/site.css?v=2">'
         js='<script src="/assets/academic/site.js"></script>'
         body={'home':home,'publications':archive,'cv':cv}[key]()
     base='https://yinqiuliu.github.io' if PREVIEW else ''
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title><meta name="theme-color" content="#006688">
-<meta name="description" content="Yinqiu Liu, researcher at Nanyang Technological University. Agentic AI, digital twins and wireless networks.">
+<meta name="description" content="Yinqiu Liu, Research Fellow at Nanyang Technological University. Agentic AI for Networking and Networking for Agentic AI.">
 {css}</head>
 <body id="top" data-page="{key}">{header()}
 <main class="shell" id="main">{body}</main>

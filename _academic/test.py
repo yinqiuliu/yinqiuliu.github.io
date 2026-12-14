@@ -14,6 +14,7 @@ class Checker(HTMLParser):
         self.links=[]
         self.images=[]
         self.tags=[]
+        self.schools=0
     def handle_starttag(self,t,a):
         a=dict(a)
         if 'id' in a:
@@ -22,18 +23,26 @@ class Checker(HTMLParser):
         if t=='a': self.links.append(a['href'])
         if t=='img' and a.get('src'):self.images.append(a['src'])
         self.tags.extend(a.get('class','').split())
+        if t=='li' and 'school' in a.get('class','').split():self.schools+=1
 
 def check():
     a=build.records
     assert len({sync.citation(p['link']) for p in a})==len(a) and all(sync.citation(p['link']) for p in a)
     for k in ('home','publications','cv'):
         c=Checker()
-        c.feed(build.page(k))
+        page=build.page(k)
+        c.feed(page)
+        assert 'NetAI' in page and 'Research Fellow' in page
+        assert 'IEEE AIoTC' not in page and 'shipyard' not in page.lower() and 'researcher' not in page.lower()
         assert all((build.ROOT/f[1:]).read_bytes()[8:12]==b'WEBP' for f in c.images)
         assert all((not link.startswith('#') or len(link)==1 or link[1:] in c.ids) for link in c.links)
         if k=='home':
+            assert 'id="paper-dwm"' not in page and '<strong class="role">Research Fellow</strong>' in page
+            assert all('id="paper-'+r['paper']+'"' in page for r in build.profile['directions'])
             assert c.tags.count('thumb')==c.tags.count('tag')==len(build.profile['selected'])
-            assert c.tags.count('school')>=9
+            assert c.schools==len(build.profile['education'])+len(build.profile['visits'])
+            assert 'experience' not in c.ids and c.tags.count('direction')==len(build.profile['directions'])
+            assert c.tags.count('authorship')==sum(bool(build.role_note(p)) for p in build.profile['selected'])
         if k=='publications':
             assert not c.images and c.tags.count('record')==len(a)
     sid=sync.AUTHOR
