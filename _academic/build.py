@@ -52,9 +52,7 @@ def role_note(p):
 def authors(p):
     return h(p['authors']).replace('Yinqiu Liu','<b>Yinqiu Liu</b>'+role_note(p))
 def direction(r):
-    ref=h(r['reference'])
-    text=h(r['example']).replace(ref, f'<a href="#paper-{r["paper"]}">{ref}</a>')
-    return f"""<article class="direction"><a href="#paper-{r['paper']}"><img src="{asset('agents')}" alt="" width="230" height="230"><h3>{h(r['title'])}</h3></a><p>{text}</p></article>"""
+    return f"""<article class="direction"><a href="#paper-{r['paper']}"><img src="{asset('agents')}" alt="" width="230" height="230"><h3>{h(r['title'])}</h3></a><p>{h(r['summary'])}</p></article>"""
 def research_intro():
     text=h(profile['intro'][1])
     for r in profile['directions']:
@@ -179,7 +177,7 @@ def search_index():
     sections=[
         ('about','About Me','Yinqiu Liu · 刘寅秋',' '.join(profile['intro'])),
         ('news','News','Recent updates',terms(news)),
-        ('research','Research interests','Agentic AI and networking',' '.join(r['title']+' '+r['example'] for r in profile['directions'])),
+        ('research','Research interests','Agentic AI and networking',' '.join(r['title']+' '+r['summary'] for r in profile['directions'])),
         ('education','Education','Degrees and advisors',terms(profile['education'])),
         ('visits','Research visits','Visiting appointments and hosts',terms(profile['visits'])),
         ('selected','Selected publications','Papers and figures',''),

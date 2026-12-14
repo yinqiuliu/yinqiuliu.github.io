@@ -261,16 +261,12 @@
     {
       "title": "Agentic AI for Networking",
       "summary": "I develop AI agents that translate user requests into scheduling and resource allocation decisions in wireless networks.",
-      "paper": "jsac",
-      "example": "In LAMeTA, we use an agent to turn a user’s request into a sequence of services and choose which models to run at the network edge.",
-      "reference": "LAMeTA"
+      "paper": "jsac"
     },
     {
       "title": "Networking for Agentic AI",
       "summary": "I design communication protocols that help AI agents share information securely and coordinate over bandwidth-limited wireless links.",
-      "paper": "covert",
-      "example": "Our work on covert prompt transmission explores how an edge agent can query a language model quickly while keeping the wireless exchange hard to detect.",
-      "reference": "covert prompt transmission"
+      "paper": "covert"
     }
   ],
   "roles": {
