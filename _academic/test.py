@@ -1,0 +1,61 @@
+from pathlib import Path
+import json, base64, sys
+from html.parser import HTMLParser
+import sync, build
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from contextlib import redirect_stdout
+from io import StringIO
+
+class Checker(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids=set()
+        self.links=[]
+        self.images=[]
+        self.tags=[]
+    def handle_starttag(self,t,a):
+        a=dict(a)
+        if 'id' in a:
+            assert a['id'] not in self.ids,a['id']
+            self.ids.add(a['id'])
+        if t=='a': self.links.append(a['href'])
+        if t=='img' and a.get('src'):self.images.append(a['src'])
+        self.tags.extend(a.get('class','').split())
+
+def check():
+    a=build.records
+    assert len({sync.citation(p['link']) for p in a})==len(a) and all(sync.citation(p['link']) for p in a)
+    for k in ('home','publications','cv'):
+        c=Checker()
+        c.feed(build.page(k))
+        assert all((build.ROOT/f[1:]).read_bytes()[8:12]==b'WEBP' for f in c.images)
+        assert all((not link.startswith('#') or len(link)==1 or link[1:] in c.ids) for link in c.links)
+        if k=='home':
+            assert c.tags.count('thumb')==c.tags.count('tag')==len(build.profile['selected'])
+            assert c.tags.count('school')>=9
+        if k=='publications':
+            assert not c.images and c.tags.count('record')==len(a)
+    sid=sync.AUTHOR
+    html='<div id="gsc_prf_in">Yinqiu Liu</div><table><tr class="gsc_a_tr"><td class="gsc_a_t"><a class="gsc_a_at" href="/citations?view_op=view_citation&amp;citation_for_view='+sid+'%3AexampleABC">Title &amp; demo</a><div class="gs_gray">Y Liu, A Example</div><div class="gs_gray">IEEE Transactions on Mobile Computing<span>, 2026</span></div></td><td class="gsc_a_y"><span>2026</span></td></tr></table>'
+    parser=sync.Scholar()
+    parser.feed(html)
+    assert parser.person=='Yinqiu Liu' and len(parser.rows)==1
+    combined=sync.merge(a,parser.rows*2)
+    assert len(combined)==len(a)+1 and combined[0]['title']=='Title & demo' and combined[0]['label']=='TMC'
+    assert sync.merge(combined,parser.rows)==combined
+    assert sync.merge(a,[dict(parser.rows[0],cid='wrong:abc')])==a
+    assert sync.merge(a,[dict(parser.rows[0],title=a[0]['title'])])==a
+    with TemporaryDirectory() as tmp:
+        src=Path(tmp)/'source.json'
+        src.write_text(json.dumps(a))
+        cache=Path(tmp)/'published.json'
+        out=Path(tmp)/'output.json'
+        cache.write_text(json.dumps(combined))
+        with patch.multiple(sync,SOURCE=src,PUBLIC=out,CACHED=cache),patch.object(sync,'download',side_effect=OSError),patch.object(sys,'argv',['sync.py','--refresh']):
+            with redirect_stdout(StringIO()) as capture:
+                sync.run()
+            assert 'Retaining the existing bibliography' in capture.getvalue()
+            assert json.loads(out.read_text())==combined
+    print('Static layout, image, archive, author, duplicate and connection failure checks passed.')
+if __name__=='__main__':check()

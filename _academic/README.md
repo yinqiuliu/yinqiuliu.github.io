@@ -1,0 +1,40 @@
+# Yinqiu Liu · Academic homepage
+
+These files generate the home, publications and CV pages of [yinqiuliu/yinqiuliu.github.io](https://github.com/yinqiuliu/yinqiuliu.github.io). Its source branch is master and its publishing branch is gh-pages.
+
+## Preview and checks
+
+Run the following commands from the repository root. Python 3.9 or later is sufficient for the standalone preview. Node is used only for the interaction tests.
+
+~~~sh
+python3 _academic/build.py --preview Yinqiu_Liu_Homepage.html
+python3 _academic/test.py
+node _academic/check-ui.cjs
+~~~
+
+Open the HTML file in a browser. The preview contains the portrait, university artwork, every selected figure and the full publication list. External links open the original publications. The Python test deliberately simulates an unavailable public profile and checks that previous records survive. The JavaScript test exercises the event handlers using local fixtures.
+
+## Repository changes
+
+Production builds run on master and publish to gh-pages. Pull requests run the checks and build the site without publishing.
+
+The _academic directory contains the editable data and generators. Page contents are generated in _layouts/academic_*.html. Assets live under assets/academic. After editing the data, regenerate the layouts with the following commands.
+
+~~~sh
+python3 _academic/sync.py
+python3 _academic/build.py
+~~~
+
+## Publications
+
+The starting snapshot contains 83 unique Google Scholar entries from 14 December 2026. Some titles and authors were expanded using [DBLP](https://dblp.org/pid/239/3478.html) and publisher records. The full list uses the years in Scholar. The homepage uses the issue year where available. Accepted work can appear on the homepage before Scholar indexes it. Two selected manuscripts are presented as preprints. The manually curated selection, its figures and the CV summary are maintained in identity.json, separately from scholar.json.
+
+The workflow includes a weekly refresh on Monday at 07:17 Singapore time and a manual refresh through the deploy action. The workflow must be present on the default branch before scheduled refreshes can run. A single request reads the latest public [author profile](https://scholar.google.com/citations?user=KCdBiSMAAAAJ&hl=en) entries, requesting up to 100 in date order. No account credentials are used. New entries are matched by citation identifier and normalized title. Author lists for new entries can be abbreviated by Scholar. Unrecognized venues have a neutral category. Existing records and manually reviewed details are kept. Corrections to publication status, renamed papers and removals should be reviewed in the source JSON.
+
+The latest successful archive lives at assets/academic/scholar.json in the published site. The workflow merges it with the checked-in snapshot in a temporary build directory. It does not write commits to master. If Scholar is unavailable, requires a login, changes its markup or blocks the request, the job emits a warning and keeps the previous list. A failure to read the publishing branch stops the deployment to avoid losing prior additions.
+
+## Images and credits
+
+The portrait comes from the existing homepage. The research overview is a new illustration. Seven selected figures are extracted from the corresponding article or manuscript. The other four are research presentation graphics for SEED, covert prompt transmission, diffusion models and the zero-trust survey. Select each figure to see its caption and source.
+
+The NTU, UCLA and NJUPT marks are from the supplied materials. Other institutional marks identify the corresponding schools. Artwork references include [BUPT](https://github.com/supresu/Latex-Templates), [SKKU](https://github.com/dong-jun-2ee/dong-jun-2ee.github.io), [SYSU](https://github.com/chen-yaqin/chen-yaqin.github.io) and [SUSTech](https://github.com/SUSTech-Application/SUSTechapplication). Marks and paper figures remain subject to their respective owners' terms.

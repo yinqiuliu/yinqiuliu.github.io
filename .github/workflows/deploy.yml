@@ -10,6 +10,12 @@ on:
       - master
       - main
   workflow_dispatch:
+  schedule:
+    - cron: '17 23 * * 0'  # Monday 07:17 in Singapore
+
+concurrency:
+  group: website-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -25,12 +31,34 @@ jobs:
       with:
         ruby-version: '3.2.1'
         bundler-cache: true
+    - name: Load last published bibliography
+      if: github.event_name != 'pull_request'
+      uses: actions/checkout@v4
+      with:
+        ref: gh-pages
+        path: _publication_cache
+        sparse-checkout: |
+          assets/academic/scholar.json
+        sparse-checkout-cone-mode: false
+        persist-credentials: false
+    - name: Refresh public bibliography
+      if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+      run: python3 _academic/sync.py --refresh
+    - name: Retain last published records on code pushes
+      if: github.event_name == 'push'
+      run: python3 _academic/sync.py
+    - name: Render academic pages
+      run: python3 _academic/build.py
+    - name: Check the profile and publication archive
+      run: |
+        python3 _academic/test.py
+        node _academic/check-ui.cjs
     - name: Install and Build 🔧
       run: |
         npm install -g mermaid.cli
         bundle exec jekyll build
     - name: Deploy 🚀
-      if: github.event_name != 'pull_request'
+      if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
       uses: JamesIves/github-pages-deploy-action@v4
       with:
         folder: _site
