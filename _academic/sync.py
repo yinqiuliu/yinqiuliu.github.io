@@ -4,7 +4,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import parse_qs, urlparse
 from urllib.request import Request, urlopen
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -13,6 +13,8 @@ PROFILE = 'https://scholar.google.com/citations?user='+AUTHOR+'&hl=en&sortby=pub
 CACHED = ROOT/'_publication_cache/assets/academic/scholar.json'
 SOURCE = HERE/'scholar.json'
 PUBLIC = ROOT/'assets/academic/scholar.json'
+SINGAPORE = timezone(timedelta(hours=8))
+METRICS = {'citations':'citations','hindex':'h_index','i10index':'i10_index'}
 
 def key(s):
     return re.sub(r'[\W_]+', '', unicodedata.normalize('NFKD',s).casefold())
@@ -28,6 +30,43 @@ def citation(link):
 def item_link(cid):
     return 'https://scholar.google.com/citations?view_op=view_citation&hl=en&user='+AUTHOR+'&citation_for_view='+cid
 
+def local_day():
+    return datetime.now(SINGAPORE).date().isoformat()
+
+def valid_metrics(m):
+    if not isinstance(m,dict) or not all(type(m.get(k)) is int and m[k]>0 for k in METRICS.values()):
+        return False
+    try:
+        stamp=date.fromisoformat(m['as_of']).isoformat()
+    except (KeyError,ValueError,TypeError):
+        return False
+    return (stamp==m['as_of'] and stamp<=local_day() and
+            m['citations']>=max(m['h_index']**2,10*m['i10_index']))
+
+def read_metrics(path):
+    try:
+        m=json.loads(path.read_text())
+    except (FileNotFoundError,ValueError):
+        return None
+    if valid_metrics(m):
+        return {k:m[k] for k in (*METRICS.values(),'as_of')}
+
+def parse_metrics(rows):
+    """Identify the lifetime column by its heading, independently of the rolling window."""
+    values={}
+    column=None
+    for row in rows:
+        cells=[key(cell) for cell in row]
+        if cells.count('all')==1:
+            column=cells.index('all')
+        elif cells and cells[0] in METRICS and column is not None and 0<column<len(row):
+            number=unicodedata.normalize('NFKC',row[column]).strip()
+            if not re.fullmatch(r'[0-9]+|[0-9]{1,3}(?:[,\s][0-9]{3})+',number):
+                return None
+            values[METRICS[cells[0]]]=int(re.sub(r'[,\s]','',number))
+    values['as_of']=local_day()
+    return values if valid_metrics(values) else None
+
 class Scholar(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -37,10 +76,22 @@ class Scholar(HTMLParser):
         self.root=''
         self.person=''
         self.gray=0
+        self.stats=None
+        self.stat_cell=False
+        self.metrics=None
 
     def handle_starttag(self, tag, tokens):
         a=dict(tokens)
         classes=a.get('class','').split()
+        if tag=='table' and a.get('id')=='gsc_rsb_st':
+            self.stats=[]
+        if self.stats is not None:
+            if tag=='tr':
+                self.stats.append([])
+            elif tag in ('td','th') and self.stats:
+                self.stats[-1].append('')
+                self.stat_cell=True
+            return
         if a.get('id')=='gsc_prf_in':
             self.field='person'
             self.root=tag
@@ -61,6 +112,13 @@ class Scholar(HTMLParser):
             self.root=tag
 
     def handle_endtag(self,tag):
+        if self.stats is not None:
+            if tag in ('td','th','tr','table'):
+                self.stat_cell=False
+            if tag=='table':
+                self.metrics=parse_metrics(self.stats)
+                self.stats=None
+            return
         if tag==self.root:
             self.field=self.root=''
         if tag=='tr' and self.row is not None:
@@ -71,7 +129,8 @@ class Scholar(HTMLParser):
             self.field=''
 
     def handle_data(self,data):
-        if self.field=='person': self.person+=data
+        if self.stat_cell: self.stats[-1][-1]+=data
+        elif self.field=='person': self.person+=data
         elif self.row is not None and self.field: self.row[self.field]+=data
 
 def download():
@@ -85,7 +144,7 @@ def download():
     parser.feed(body)
     if 'yinqiuliu' not in key(parser.person) or len(parser.rows)<5:
         raise ValueError('Unexpected author or incomplete Scholar response')
-    return parser.rows
+    return parser.rows,parser.metrics
 
 def venue_type(venue,known):
     s=key(venue)
@@ -121,6 +180,12 @@ def merge(known,incoming):
     return added+known
 
 def run():
+    # Derive each sibling at runtime so temporary builds and tests stay isolated.
+    source_stats=SOURCE.with_name('metrics.json')
+    public_stats=PUBLIC.with_name('metrics.json')
+    old_stats=read_metrics(source_stats)
+    metrics=max(filter(None,[read_metrics(CACHED.with_name('metrics.json')),old_stats,read_metrics(public_stats)]),
+                key=lambda m:m['as_of'],default=None)
     original=json.loads(SOURCE.read_text())
     records=original[:]
     if CACHED.exists():
@@ -131,10 +196,14 @@ def run():
     refreshed=False
     if '--refresh' in sys.argv:
         try:
-            incoming=download()
+            incoming,fresh_metrics=download()
             match={citation(r['link']) for r in records} & {r.get('cid') for r in incoming}
             if len(match)<3:raise ValueError('Citation identifiers do not match the archived profile')
             records=merge(records,incoming)
+            if valid_metrics(fresh_metrics) and (not metrics or fresh_metrics['as_of']>=metrics['as_of']):
+                metrics=fresh_metrics
+            else:
+                print('::warning::Scholar lifetime metrics unavailable. Keeping the last verified values.')
             refreshed=True
         except Exception as err:
             print('::warning::Scholar refresh unavailable. Retaining the existing bibliography. '+type(err).__name__)
@@ -142,6 +211,10 @@ def run():
     # In CI these files belong to the temporary checkout. No push to the source branch is required.
     PUBLIC.write_text(out)
     if records!=original:SOURCE.write_text(out)
+    if metrics:
+        encoded=json.dumps(metrics,indent=2)+'\n'
+        public_stats.write_text(encoded)
+        if metrics!=old_stats:source_stats.write_text(encoded)
     print('Records:',len(records),'refresh completed:',refreshed)
 
 if __name__=='__main__':run()

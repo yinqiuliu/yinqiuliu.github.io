@@ -4,6 +4,7 @@ from html import escape as h
 import re, base64, sys, json
 from functools import lru_cache
 from collections import Counter
+from datetime import date
 from urllib.parse import urlparse
 
 HERE=Path(__file__).resolve().parent
@@ -21,6 +22,17 @@ email_href='mailto:'+email.replace('@','&#64;')
 brand='''<span class="netai" aria-hidden="true"><svg viewBox="0 0 27 27" fill="none"><path d="M4 23V4L23 23V4" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round"/><g fill="#008ea8" stroke="#fff" stroke-width="1.1"><circle cx="4" cy="23" r="4"/><circle cx="23" cy="4" r="4"/></g></svg>et<span>AI</span></span>'''
 def icon(key):
     return f'<svg class="ic {key}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">{icons[key]}</svg>'
+section_icons={'about':'profile','research':'network','news':'newsprint','education':'school',
+               'visits':'globe','selected':'book','service':'community','honors':'trophy'}
+def heading(section,title,level=2):
+    return f'<h{level} class="section-title">{icon(section_icons[section])}{h(title)}</h{level}>'
+
+# The connector stays between the articles when the layout stacks on small screens.
+exchange="""<div class="exchange" role="img" aria-label="AI agents optimize networks, and networks help agents coordinate.">
+<svg viewBox="0 0 152 84" fill="none" aria-hidden="true">
+<g color="var(--teal)"><circle cx="7" cy="30" r="4" fill="currentColor"/><path d="M7 30C40 3 108 3 138 25" stroke="currentColor"/><path d="M147 31 129 27 138 15Z" fill="currentColor"/></g>
+<g color="var(--blue)" transform="rotate(180 76 42)"><circle cx="7" cy="30" r="4" fill="currentColor"/><path d="M7 30C40 3 108 3 138 25" stroke="currentColor"/><path d="M147 31 129 27 138 15Z" fill="currentColor"/></g>
+</svg></div>"""
 @lru_cache(None)
 def asset(key):
     path=FILES/(key+'.webp')
@@ -56,26 +68,38 @@ def header():
 <nav aria-label="Main navigation"><div class="navlinks" id="navlinks">''' + ''.join(f'<a href="{dest(k)}" data-for="{k}">{v}</a>' for k,v in menu)+f'''</div>
 <a class="cv-link" href="{dest('cv')}" data-for="cv">CV {icon('up')}</a>
 <button id="menu" aria-label="Open navigation" aria-expanded="false" aria-controls="navlinks">{icon('menu')}</button></nav></div></header>'''
+def scholar_card():
+    metrics=json.loads((HERE/'metrics.json').read_text())
+    stamp=date.fromisoformat(metrics['as_of']).strftime('%d %b %Y')
+    fields=[('citations','Citations'),('h_index','h-index'),('i10_index','i10-index')]
+    counts=''.join(f'<span><b>{metrics[key]:,}</b>{label}</span>' for key,label in fields)
+    return f"""<a class="scholar-card" target="_blank" rel="noopener noreferrer" href="{h(scholar)}" title="Google Scholar · All-time metrics as of {stamp}">
+<span class="scholar-title">{icon('school')} Google Scholar {icon('up')}</span>
+<span class="scholar-counts">{counts}</span></a>"""
 def aside():
     return f'''<aside aria-label="Yinqiu Liu">
 <div class="photo"><img src="{asset('portrait')}" alt="Yinqiu Liu at UCLA" fetchpriority="high"></div>
 <div><div class="name"><b>Yinqiu Liu</b><span lang="zh-Hans">刘寅秋</span></div>
 <strong class="role">Research Fellow</strong><p class="affil">College of Computing and Data Science<br>Nanyang Technological University<br>Singapore</p></div>
+{scholar_card()}
 <div class="contact"><a href="{email_href}">{icon('mail')} {email_display}</a>
-<a target="_blank" rel="noopener noreferrer" href="{h(scholar)}">{icon('school')} Google Scholar</a>
 <a target="_blank" rel="noopener noreferrer" href="{github}">{icon('github')} GitHub</a></div></aside>'''
+def mentor_name(logo,name):
+    honors=profile['mentor_honors'].get(logo,[])
+    if not honors:return h(name)
+    return h(name)+' <span class="credentials">('+h(', '.join(honors))+')</span>'
 def schools(key,title,anchor):
     rows=[]
     for logo,place,degree,host,dates,city,url in profile[key]:
         label={'education':'Advisor · ','visits':'Host · '}[key]
         rows.append(f'''<li class="school"><img class="{logo}" loading="lazy" src="{asset(logo)}" alt="">
-<div><h3>{external(url,place,arr=False)}</h3><p>{h(degree)}</p><span class="mentor">{label}{h(host)}</span></div>
+<div><h3>{external(url,place,arr=False)}</h3><p>{h(degree)}</p><span class="mentor">{label}{mentor_name(logo,host)}</span></div>
 <div class="loc"><time>{h(dates)}</time><span>{h(city)}</span></div></li>''')
-    return f'<section data-tab="education" id="{anchor}"><h2>{title}</h2><ul class="schools">'+''.join(rows)+'</ul></section>'
+    return f'<section data-tab="education" id="{anchor}">{heading(key,title)}<ul class="schools">'+''.join(rows)+'</ul></section>'
 def paper(p):
     preprint=p['kind']=='Preprint'
     label=p['label'] if p['label'].startswith('ACM ') else ('arXiv' if preprint else 'IEEE '+p['label'])
-    category='Conference' if p['kind']=='Conference' else p.get('status',p['kind'])
+    category=p['kind']
     links=''.join(external(p[k],txt) for k,txt in [('doi','DOI'),('arxiv','arXiv'),('link','Scholar')] if p.get(k))
     fig=p['fig']
     title=external(p.get('doi') or p.get('arxiv') or p['link'],p['title'],arr=False) if p.get('link') else h(p['title'])
@@ -85,11 +109,12 @@ def paper(p):
 <div><div class="meta"><span class="tag">{h(label)}</span><span>{p['year']} &nbsp;·&nbsp; {h(category)}</span></div>
 <h3>{title}</h3><p class="authors">{authors(p)}</p><p class="venue">{h(p['venue'])}</p>{actions}</div></article>'''
 services=[
+ ('2026–present','Editor, Intelligent Networking and Computing (iNECT)'),
  ('2026','Lead chair, IEEE GLOBECOM workshop on agentic AI for wireless networks'),
  ('2026','Lead organizer, IEEE WCNC Young Professionals program'),
  ('2026','Moderator, IEEE ICC Young Professionals panel'),
  ('2025','Moderator, IEEE GLOBECOM Young Professionals panel'),
- ('Reviewing','Reviewer for IEEE Communications Surveys & Tutorials, IEEE JSAC, IEEE TMC and IEEE TIFS.')]
+ ('Reviewing','Reviewer for the NWO Open Technology Programme (Dutch Research Council), IET book proposals, and 50+ IEEE/ACM journals and conferences.')]
 honors=[('2026','IEEE Signal Processing Society Scholarship'),
  ('2026','Outstanding Paper Award, IEEE CBDCom'),
  ('2025','IEEE Vehicular Technology Society Student Scholarship Award'),
@@ -105,22 +130,25 @@ def rows(items,limit=0):
     result=''
     for n,(date,label) in enumerate(items):
         extra=' class="extra" hidden' if limit and n>=limit else ''
-        result+=f'<li{extra}><time>{h(date)}</time><span>{h(label)}</span></li>'
+        text=h(label)
+        if label.startswith('Editor, '):
+            text='Editor, '+external('https://www.oaepublish.com/inect',label[len('Editor, '):])
+        result+=f'<li{extra}><time>{h(date)}</time><span>{text}</span></li>'
     return '<ul class="rows">'+result+'</ul>'
 def home():
     intro=h(profile['intro'][0]).replace('Nanyang Technological University',external('https://www.ntu.edu.sg/','Nanyang Technological University',arr=False))
     return f'''<div id="home" class="home">{aside()}<div class="bodycol">
-<section data-tab="about" id="about"><h1>Bio</h1><p>{intro} {research_intro()}</p></section>
-<section data-tab="research" id="research"><h2>Research interests</h2>
-<div class="directions">{''.join(direction(r) for r in profile['directions'])}</div></section>
-<section data-tab="research" id="news"><div class="sectionhead"><h2>News</h2><button id="more-news" aria-expanded="false" aria-controls="news-list"><span>More news</span> {icon('down')}</button></div><div id="news-list">{rows(news,4)}</div></section>
+<section data-tab="about" id="about">{heading('about','Bio',1)}<p>{intro} {research_intro()}</p></section>
+<section data-tab="research" id="research">{heading('research','Research interests')}
+<div class="directions">{exchange.join(direction(r) for r in profile['directions'])}</div></section>
+<section data-tab="research" id="news"><div class="sectionhead">{heading('news','News')}<button id="more-news" aria-expanded="false" aria-controls="news-list"><span>More news</span> {icon('down')}</button></div><div id="news-list">{rows(news,4)}</div></section>
 {schools('education','Education','education')}
 {schools('visits','Research visits','visits')}
-<section data-tab="publications" id="selected"><div class="sectionhead"><h2>Selected publications</h2>{more}</div>
+<section data-tab="publications" id="selected"><div class="sectionhead">{heading('selected','Selected publications')}{more}</div>
 <div class="papers">{''.join(paper(p) for p in profile['selected'])}</div>
 <a class="more" href="{dest('publications')}">Browse all {len(records)} records {icon('right')}</a></section>
-<section data-tab="service" id="service"><h2>Academic service</h2>{rows(services)}</section>
-<section data-tab="service" id="honors"><h2>Selected honors</h2>{rows(honors)}</section></div>
+<section data-tab="service" id="service">{heading('service','Academic service')}{rows(services)}</section>
+<section data-tab="service" id="honors">{heading('honors','Selected honors')}{rows(honors)}</section></div>
 <dialog aria-labelledby="figure-name" id="viewer"><div class="toolbar"><b id="figure-label"></b><button aria-label="Close figure" id="close-figure" autofocus>{icon('close')}</button></div>
 <figure><img id="large" alt=""><figcaption><b id="figure-name"></b><span id="figure-paper"></span></figcaption></figure></dialog></div>'''
 def archive():
@@ -138,7 +166,7 @@ def archive():
             group.append(f'''<li class="record" data-kind="{r['kind']}" data-year="{y}"><div><span class="venue-label">{h(r['label'])}</span> <small>{r['kind']}</small></div>
 <div><h3>{external(r['link'],r['title'],arr=False)}</h3> <p class="authors">{authors(r)}</p> <p class="venue">{h(r['venue'])}</p></div>{icon('up')}</li>''')
         groups.append(f'<section class="yearblock"><h2>{y}</h2><ul class="group">'+''.join(group)+'</ul></section>')
-    return f'''<div class="wide" id="publications"><div class="sectionhead"><h1>Publications</h1>{external(scholar,'Google Scholar')}</div>
+    return f'''<div class="wide" id="publications"><div class="sectionhead">{heading('selected','Publications',1)}{external(scholar,'Google Scholar')}</div>
 <p id="count" role="status" aria-live="polite" data-original="{count}">{count}</p>
 <div class="filters" role="search"><label>{icon('search')}<input id="query" type="search" placeholder="Search by title, author or venue" aria-label="Search publications" autocomplete="off"></label>
 <label><select aria-label="Year" id="year"><option value="">All years</option>{years_menu}</select>{icon('down')}</label>
@@ -148,13 +176,16 @@ def archive():
 def cv():
     entries=''
     for k,t in [('education','Education'),('visits','Research visits')]:
-        entries+=f'<h2>{t}</h2>'+rows([(d,degree+' · '+place+' · '+mentor) for _,place,degree,mentor,d,_,_ in profile[k]])
-    items=''.join('<li>'+ (external(p['link'],p['title'],arr=False) if p.get('link') else h(p['title']))+'. <i>'+h(p['venue'])+'</i>, '+str(p['year'])+(' · '+h(p['status']) if p.get('status') and p['kind']!='Conference' else '')+role_note(p)+'.</li>' for p in profile['selected'])
+        entries+=heading(k,t)+'<ul class="rows">'
+        for logo,place,degree,mentor,dates,_,_ in profile[k]:
+            entries+=f'<li><time>{h(dates)}</time><span>{h(degree)} · {h(place)} · {mentor_name(logo,mentor)}</span></li>'
+        entries+='</ul>'
+    items=''.join('<li>'+ (external(p['link'],p['title'],arr=False) if p.get('link') else h(p['title']))+'. <i>'+h(p['venue'])+'</i>, '+str(p['year'])+(' · '+h(p['kind']) if p.get('status') and p['kind']!='Conference' else '')+role_note(p)+'.</li>' for p in profile['selected'])
     return f'''<div id="cv" class="wide"><div class="sectionhead"><h1>Yinqiu Liu <span lang="zh-Hans">刘寅秋</span></h1><button class="print" id="print">{icon('print')} Print / PDF</button></div>
 <p class="subtle">Research Fellow · Nanyang Technological University, Singapore<br><a href="{email_href}">{email_display}</a> · {external(scholar,'Google Scholar')}</p>
-<h2>Research</h2><p>{research_intro()}</p><p>{' '.join(h(r['summary']) for r in profile['directions'])}</p>
-{entries}<h2>Selected publications and preprints</h2><ol>{items}</ol>{more}
-<h2>Academic service</h2>{rows(services)}<h2>Selected honors</h2>{rows(honors)}</div>'''
+{heading('research','Research')}<p>{research_intro()}</p><p>{' '.join(h(r['summary']) for r in profile['directions'])}</p>
+{entries}{heading('selected','Selected publications and preprints')}<ol>{items}</ol>{more}
+{heading('service','Academic service')}{rows(services)}{heading('honors','Selected honors')}{rows(honors)}</div>'''
 def page(key):
     title={'home':'Yinqiu Liu | Nanyang Technological University','publications':'Publications | Yinqiu Liu','cv':'Academic CV | Yinqiu Liu','preview':'Yinqiu Liu | Nanyang Technological University'}[key]
     if PREVIEW:
@@ -162,7 +193,7 @@ def page(key):
         js='<script>'+(FILES/'site.js').read_text()+'</script>'
         body=home()+archive()+cv()
     else:
-        css='<link rel="stylesheet" href="/assets/academic/site.css?v=3">'
+        css='<link rel="stylesheet" href="/assets/academic/site.css?v=4">'
         js='<script src="/assets/academic/site.js"></script>'
         body={'home':home,'publications':archive,'cv':cv}[key]()
     base='https://yinqiuliu.github.io' if PREVIEW else ''

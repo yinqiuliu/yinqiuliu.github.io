@@ -106,7 +106,7 @@
       "year": 2025,
       "venue": "ACM Computing Surveys",
       "label": "ACM CSUR",
-      "kind": "Preprint",
+      "kind": "Journal",
       "link": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=KCdBiSMAAAAJ&citation_for_view=KCdBiSMAAAAJ:ZHo1McVdvXMC",
       "arxiv": "https://arxiv.org/abs/2508.19870",
       "db": "https://dblp.org/rec/journals/corr/abs-2508-19870",
@@ -274,5 +274,22 @@
     "blknAaTinKkC": "Corresponding author",
     "b0M2c_1WBrUC": "Corresponding author",
     "nb7KW1ujOQ8C": "Co-first author"
+  },
+  "mentor_honors": {
+    "ntu": [
+      "IEEE Fellow"
+    ],
+    "ucla": [
+      "IEEE Fellow"
+    ],
+    "bupt": [
+      "IEEE Fellow",
+      "Academician of the Chinese Academy of Engineering"
+    ],
+    "skku": [
+      "IEEE Life Fellow",
+      "Fellow of the Korean Academy of Science and Technology",
+      "Life Member of the National Academy of Engineering of Korea"
+    ]
   }
 }

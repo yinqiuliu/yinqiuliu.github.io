@@ -39,6 +39,7 @@ jobs:
         path: _publication_cache
         sparse-checkout: |
           assets/academic/scholar.json
+          assets/academic/metrics.json
         sparse-checkout-cone-mode: false
         persist-credentials: false
     - name: Refresh public bibliography
@@ -52,6 +53,7 @@ jobs:
     - name: Check the profile and publication archive
       run: |
         python3 _academic/test.py
+        python3 _academic/test_metrics.py
         node _academic/check-ui.cjs
     - name: Install and Build 🔧
       run: |

@@ -44,6 +44,7 @@ jobs:
           path: _publication_cache
           sparse-checkout: |
             assets/academic/scholar.json
+            assets/academic/metrics.json
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: Render profile and archive

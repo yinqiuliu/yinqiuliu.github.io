@@ -9,6 +9,7 @@ Run the following commands from the repository root. Python 3.9 or later is suff
 ~~~sh
 python3 _academic/build.py --preview Yinqiu_Liu_Homepage.html
 python3 _academic/test.py
+python3 _academic/test_metrics.py
 node _academic/check-ui.cjs
 ~~~
 
@@ -27,11 +28,15 @@ python3 _academic/build.py
 
 ## Publications
 
-The starting snapshot contains 83 unique Google Scholar entries from 14 December 2026. Some titles and authors were expanded using [DBLP](https://dblp.org/pid/239/3478.html) and publisher records. The full list uses the years in Scholar. The homepage uses the issue year where available. Accepted work can appear on the homepage before Scholar indexes it. The ACM Computing Surveys manuscript is marked as under revision. Author roles are keyed by the Scholar citation suffix in identity.json. The manually curated selection, its figures and the CV summary are maintained in identity.json, separately from scholar.json.
+The starting snapshot contains 83 unique Google Scholar entries from 14 December 2026. Some titles and authors were expanded using [DBLP](https://dblp.org/pid/239/3478.html) and publisher records. The full list uses the years in Scholar. The homepage uses the issue year where available. Accepted work can appear on the homepage before Scholar indexes it. The homepage shows venue types, including Journal for ACM Computing Surveys. Review status is tracked in the source separately from the venue type. Author roles are keyed by the Scholar citation suffix in identity.json. The manually curated selection, its figures and the CV summary are maintained in identity.json, separately from scholar.json.
 
 The workflow includes a weekly refresh on Monday at 07:17 Singapore time and a manual refresh through the deploy action. The workflow must be present on the default branch before scheduled refreshes can run. A single request reads the latest public [author profile](https://scholar.google.com/citations?user=KCdBiSMAAAAJ&hl=en) entries, requesting up to 100 in date order. No account credentials are used. New entries are matched by citation identifier and normalized title. Author lists for new entries can be abbreviated by Scholar. Unrecognized venues have a neutral category. Existing records and manually reviewed details are kept. Corrections to publication status, renamed papers and removals should be reviewed in the source JSON.
 
 The latest successful archive lives at assets/academic/scholar.json in the published site. The workflow merges it with the checked-in snapshot in a temporary build directory. It does not write commits to master. If Scholar is unavailable, requires a login, changes its markup or blocks the request, the job emits a warning and keeps the previous list. A failure to read the publishing branch stops the deployment to avoid losing prior additions.
+
+The Scholar card displays lifetime citations, h-index and i10-index. The initial snapshot was read from the public profile on 14 December 2026. The weekly refresh parses the All column in the same response as the publication list, after verifying the profile. The site retains the latest valid metrics.json if any of the figures cannot be read. The card links to Google Scholar and its title shows the snapshot date.
+
+Mentor distinctions are recorded in identity.json. Sources include [NTU](https://personal.ntu.edu.sg/dniyato/), [UCLA](https://www.ee.ucla.edu/ece-newsletter-december-4-2023/), [IEEE VTS](https://vtsociety.org/contact/ping-zhang) and [SKKU](https://wireless.skku.edu/main/sub_page.php?page_idx=379).
 
 ## Images and credits
 

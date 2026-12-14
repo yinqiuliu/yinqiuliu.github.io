@@ -35,7 +35,9 @@ selected=json.loads((root/'_academic/identity.json').read_text())['selected']
 papers=json.loads((site/'assets/academic/scholar.json').read_text())
 assert 'home' in home.ids and 'publications' in archive.ids and 'cv' in cv.ids
 assert 'experience' not in home.ids and 'visits' in home.ids and 'education' in home.ids
-assert home.classes.count('direction')==2
+assert home.classes.count('direction')==2 and home.classes.count('exchange')==1
+assert home.classes.count('section-title')==8 and home.classes.count('scholar-card')==1
+assert json.loads((site/'assets/academic/metrics.json').read_text())==json.loads((root/'_academic/metrics.json').read_text())
 assert len(selected)==home.classes.count('thumb')==home.classes.count('tag')
 assert all('/assets/academic/'+p['fig']+'.webp' in home.assets for p in selected)
 assert archive.classes.count('record')==len(papers) and not any(a.endswith('.webp') for a in archive.assets)

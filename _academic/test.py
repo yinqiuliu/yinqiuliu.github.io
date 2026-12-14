@@ -36,9 +36,20 @@ def check():
         assert 'IEEE AIoTC' not in page and 'shipyard' not in page.lower() and 'researcher' not in page.lower()
         assert all((build.ROOT/f[1:]).read_bytes()[8:12]==b'WEBP' for f in c.images)
         assert all((not link.startswith('#') or len(link)==1 or link[1:] in c.ids) for link in c.links)
+        assert c.tags.count('section-title')=={'home':8,'publications':1,'cv':6}[k]
         if k in ('home','cv'):
+            assert 'NWO Open Technology Programme' in page and 'Intelligent Networking and Computing (iNECT)' in page
+            assert 'IEEE Life Fellow' in page and 'Chinese Academy of Engineering' in page
+            assert 'Major revision' not in page
+
             assert 'mailto:'+build.email in c.links and build.email.replace('@','[AT]') in page
         if k=='home':
+            assert c.tags.count('exchange')==c.tags.count('scholar-card')==1
+            assert 'ACM CSUR</span><span>2025 &nbsp;·&nbsp; Journal' in page
+            metrics=json.loads((build.HERE/'metrics.json').read_text())
+            assert sync.valid_metrics(metrics) and build.scholar in c.links
+            assert all(f"<b>{metrics[key]:,}</b>" in page for key in ('citations','h_index','i10_index'))
+
             assert 'View figure' not in page and '<div class="actions"></div>' not in page
             assert page.count('class="tag"')==page.count('data-figure=')==len(build.profile['selected'])
             assert 'id="paper-dwm"' not in page and '<strong class="role">Research Fellow</strong>' in page
