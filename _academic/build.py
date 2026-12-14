@@ -195,7 +195,6 @@ def page(key):
         css='<link rel="stylesheet" href="/assets/academic/site.css?v=6">'
         js='<script src="/assets/academic/site.js"></script>'
         body={'home':home,'publications':archive,'cv':cv}[key]()
-    base='https://yinqiuliu.github.io' if PREVIEW else ''
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title><meta name="theme-color" content="#006688">
@@ -203,7 +202,7 @@ def page(key):
 {css}</head>
 <body id="top" data-page="{key}">{header()}
 <main class="shell" id="main">{body}</main>
-<footer class="shell"><span>© Yinqiu Liu &nbsp;·&nbsp; Singapore</span><span class="footerlinks"><a href="{base}/teaching/">Teaching</a><a href="{base}/projects/">Projects</a><a href="{base}/repositories/">Repositories</a><a class="toplink" href="#" onclick="window.scrollTo(0,0);return false">Back to top ↑</a></span></footer>{js}</body></html>'''
+<footer class="shell"><span>© Yinqiu Liu &nbsp;·&nbsp; Singapore</span><span class="footerlinks"><a class="toplink" href="#" onclick="window.scrollTo(0,0);return false">Back to top ↑</a></span></footer>{js}</body></html>'''
 if __name__=='__main__':
     if PREVIEW:
         Path(sys.argv[sys.argv.index('--preview')+1]).write_text(page('preview'))
