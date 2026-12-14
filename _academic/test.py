@@ -48,6 +48,10 @@ def check():
 
             assert 'mailto:'+build.email in c.links and build.email.replace('@','[AT]') in page
         if k=='home':
+            about=page.split('id="about">',1)[1].split('</section>',1)[0]
+            assert all(build.h(line) in about for line in build.profile['intro'][2:])
+            assert all('<strong>'+term+'</strong>' in about for term in ('agentic AI for networking','networking for agentic AI'))
+            assert all('<p>'+build.h(r['summary'])+'</p>' in page for r in build.profile['directions'])
             assert {'venue-filter','venue-control','selected-list','venue-status'}<=c.ids
             assert page.count('data-venue=')==len(build.profile['selected'])
             assert all(f'<option value="{p["label"]}">' in page for p in build.profile['selected'])

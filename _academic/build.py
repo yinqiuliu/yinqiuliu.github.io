@@ -153,7 +153,9 @@ def venue_control():
 def home():
     intro=h(profile['intro'][0]).replace('Nanyang Technological University',external('https://www.ntu.edu.sg/','Nanyang Technological University',arr=False))
     return f'''<div id="home" class="home">{aside()}<div class="bodycol">
-<section data-tab="about" id="about">{heading('about','About Me',1)}<p>{intro} {research_intro()}</p></section>
+<section data-tab="about" id="about">{heading('about','About Me',1)}
+<p>{intro} {research_intro()} {h(profile['intro'][2])}</p>
+<p>{h(profile['intro'][3])}</p></section>
 <section data-tab="news" id="news"><div class="sectionhead">{heading('news','News')}<button id="more-news" aria-expanded="false" aria-controls="news-list"><span>More news</span> {icon('down')}</button></div><div id="news-list">{rows(news,4)}</div></section>
 <section data-tab="research" id="research">{heading('research','Research interests')}
 <div class="directions">{exchange.join(direction(r) for r in profile['directions'])}</div></section>
@@ -248,7 +250,7 @@ def page(key):
         js='<script>'+(FILES/'site.js').read_text()+'</script>'
         body=home()+archive()+cv()
     else:
-        css='<link rel="stylesheet" href="/assets/academic/site.css?v=7">'
+        css='<link rel="stylesheet" href="/assets/academic/site.css?v=8">'
         js='<script src="/assets/academic/site.js?v=8"></script>'
         body={'home':home,'publications':archive,'cv':cv}[key]()
     return f'''<!doctype html>

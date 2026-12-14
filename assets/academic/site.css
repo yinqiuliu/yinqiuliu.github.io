@@ -85,7 +85,8 @@ aside{align-self:start;position:sticky;top:calc(var(--header) + 30px)}
 .credentials{color:var(--muted)}
 #cv .section-title{margin:26px 0 12px;padding-top:22px}
 #about p{font-size:17px;line-height:1.58;margin-top:8px;text-wrap:pretty}
-#about a,#about strong{font-weight:inherit}
+#about a{font-weight:inherit}
+#about strong{font-weight:600}
 #about a,.direction p a,.rows a{color:var(--blue);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:#a3bfcb}
 #about a:hover,.direction p a:hover,.rows a:hover{text-decoration-color:currentColor}
 #news .rows li{padding:5px 0;border:0;grid-template-columns:88px 1fr;gap:12px;line-height:1.48}
