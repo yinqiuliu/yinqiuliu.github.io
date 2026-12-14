@@ -52,7 +52,9 @@ def role_note(p):
 def authors(p):
     return h(p['authors']).replace('Yinqiu Liu','<b>Yinqiu Liu</b>'+role_note(p))
 def direction(r):
-    return f"""<article class="direction"><a href="#paper-{r['paper']}"><img src="{asset('agents')}" alt="" width="230" height="230"><h3>{h(r['title'])}</h3></a><p>{h(r['summary'])}</p></article>"""
+    ref=h(r['reference'])
+    text=h(r['example']).replace(ref, f'<a href="#paper-{r["paper"]}">{ref}</a>')
+    return f"""<article class="direction"><a href="#paper-{r['paper']}"><img src="{asset('agents')}" alt="" width="230" height="230"><h3>{h(r['title'])}</h3></a><p>{text}</p></article>"""
 def research_intro():
     text=h(profile['intro'][1])
     for r in profile['directions']:
@@ -60,12 +62,14 @@ def research_intro():
         text=text.replace(term,'<strong>'+term+'</strong>')
     return text
 more=f'<a class="more" href="{dest("publications")}">All publications {icon("right")}</a>'
-menu=[('about','About'),('research','Research'),('education','Education'),('publications','Publications'),('service','Service')]
+menu=[('about','About'),('news','News'),('research','Research'),('education','Education'),
+      ('selected','Publications'),('service','Service'),('honors','Honors')]
 def header():
     return f'''<a class="skip" href="#main">Skip to content</a><header><div class="shell head">
 <a class="brand" aria-label="NetAI · Yinqiu Liu" href="{dest('about')}">{brand} Yinqiu Liu</a>
-<nav aria-label="Main navigation"><div class="navlinks" id="navlinks">''' + ''.join(f'<a href="{dest(k)}" data-for="{k}">{v}</a>' for k,v in menu)+f'''</div>
+<nav aria-label="Main navigation"><div class="navlinks" id="navlinks">''' + ''.join(f'<a href="{dest(k)}" data-for="{k if k!="selected" else "publications"}">{v}</a>' for k,v in menu)+f'''</div>
 <a class="cv-link" href="{dest('cv')}" data-for="cv">CV {icon('up')}</a>
+<button type="button" id="open-search" aria-label="Search site" title="Search site (/)" aria-haspopup="dialog" aria-controls="site-search">{icon('search')}</button>
 <button id="menu" aria-label="Open navigation" aria-expanded="false" aria-controls="navlinks">{icon('menu')}</button></nav></div></header>'''
 def scholar_card():
     metrics=json.loads((HERE/'metrics.json').read_text())
@@ -103,7 +107,7 @@ def paper(p):
     fig=p['fig']
     title=external(p.get('doi') or p.get('arxiv') or p['link'],p['title'],arr=False) if p.get('link') else h(p['title'])
     actions=f'<div class="actions">{links}</div>' if links else ''
-    return f'''<article class="paper" id="paper-{fig}">
+    return f'''<article class="paper" id="paper-{fig}" data-venue="{h(p['label'])}">
 <button class="thumb" aria-label="Enlarge figure for {h(p['title'])}" data-figure="art-{fig}"><img id="art-{fig}" src="{asset(fig)}" loading="lazy" alt="{h(p['caption'])}" data-credit="{h(p['source'])}"><span>Enlarge {icon('plus')}</span></button>
 <div><div class="meta"><span class="tag">{h(label)}</span><span>{p['year']} &nbsp;·&nbsp; {h(category)}</span></div>
 <h3>{title}</h3><p class="authors">{authors(p)}</p><p class="venue">{h(p['venue'])}</p>{actions}</div></article>'''
@@ -114,7 +118,8 @@ services=[
  ('2026','Moderator, IEEE ICC Young Professionals panel'),
  ('2025','Moderator, IEEE GLOBECOM Young Professionals panel'),
  ('Reviewing','Reviewer for the NWO Open Technology Programme (Dutch Research Council), IET book proposals, and 50+ IEEE/ACM journals and conferences.')]
-honors=[('2026','IEEE Signal Processing Society Scholarship'),
+honors=[('2026','World’s Top 2% Scientists, Stanford University and Elsevier'),
+ ('2026','IEEE Signal Processing Society Scholarship'),
  ('2026','Outstanding Paper Award, IEEE CBDCom'),
  ('2025','IEEE Vehicular Technology Society Student Scholarship Award'),
  ('2025','Best Paper Awards at IEEE WCSP and IEEE IWCMC'),
@@ -125,31 +130,84 @@ news=profile['news']+[
  ('Jun 2026','I moderated the IEEE ICC Young Professionals panel on language models and agentic AI in wireless networks.'),
  ('Apr 2026','I organized the IEEE WCNC Young Professionals program.'),
  ('Aug 2025','I received the IEEE Vehicular Technology Society Student Scholarship Award.')]
+news_links=[('SEED','paper-seed'),('IEEE GLOBECOM workshop','service'),
+            ('Stanford–Elsevier list of the world’s top 2% of scientists','honors'),
+            ('IEEE Signal Processing Society Scholarship','honors')]
 def rows(items,limit=0):
     result=''
     for n,(date,label) in enumerate(items):
         extra=' class="extra" hidden' if limit and n>=limit else ''
         text=h(label)
+        if items is news:
+            for term,target in news_links:
+                if term in label:
+                    text=text.replace(h(term),f'<a href="#{target}">{h(term)}</a>')
         if label.startswith('Editor, '):
             text='Editor, '+external('https://www.oaepublish.com/inect',label[len('Editor, '):])
         result+=f'<li{extra}><time>{h(date)}</time><span>{text}</span></li>'
     return '<ul class="rows">'+result+'</ul>'
+def venue_control():
+    venues=sorted({p['label'] for p in profile['selected']},key=str.casefold)
+    options=''.join(f'<option value="{h(v)}">{h(v)}</option>' for v in venues)
+    return f"""<div id="venue-control" hidden>
+    <select id="venue-filter" aria-label="Filter selected publications by venue" aria-controls="selected-list"><option value="">All venues</option>{options}</select>
+    <span id="venue-status" class="sr-only" role="status"></span></div>"""
 def home():
     intro=h(profile['intro'][0]).replace('Nanyang Technological University',external('https://www.ntu.edu.sg/','Nanyang Technological University',arr=False))
     return f'''<div id="home" class="home">{aside()}<div class="bodycol">
 <section data-tab="about" id="about">{heading('about','About Me',1)}<p>{intro} {research_intro()}</p></section>
+<section data-tab="news" id="news"><div class="sectionhead">{heading('news','News')}<button id="more-news" aria-expanded="false" aria-controls="news-list"><span>More news</span> {icon('down')}</button></div><div id="news-list">{rows(news,4)}</div></section>
 <section data-tab="research" id="research">{heading('research','Research interests')}
 <div class="directions">{exchange.join(direction(r) for r in profile['directions'])}</div></section>
-<section data-tab="research" id="news"><div class="sectionhead">{heading('news','News')}<button id="more-news" aria-expanded="false" aria-controls="news-list"><span>More news</span> {icon('down')}</button></div><div id="news-list">{rows(news,4)}</div></section>
 {schools('education','Education','education')}
 {schools('visits','Research visits','visits')}
-<section data-tab="publications" id="selected"><div class="sectionhead">{heading('selected','Selected publications')}{more}</div>
-<div class="papers">{''.join(paper(p) for p in profile['selected'])}</div>
+<section data-tab="publications" id="selected"><div class="sectionhead">{heading('selected','Selected publications')}<div class="pub-tools">{venue_control()}{more}</div></div>
+<div class="papers" id="selected-list">{''.join(paper(p) for p in profile['selected'])}</div>
 <a class="more" href="{dest('publications')}">Browse all records {icon('right')}</a></section>
 <section data-tab="service" id="service">{heading('service','Academic service')}{rows(services)}</section>
-<section data-tab="service" id="honors">{heading('honors','Selected honors')}{rows(honors)}</section></div>
+<section data-tab="honors" id="honors">{heading('honors','Selected honors')}{rows(honors)}</section></div>
 <dialog aria-labelledby="figure-name" id="viewer"><div class="toolbar"><b id="figure-label"></b><button aria-label="Close figure" id="close-figure" autofocus>{icon('close')}</button></div>
 <figure><img id="large" alt=""><figcaption><b id="figure-name"></b><span id="figure-paper"></span></figcaption></figure></dialog></div>'''
+def record_id(record):
+    return 'record-'+record['link'].rsplit(':',1)[-1]
+
+def search_index():
+    # Section jumps first, followed by one target per publication, preferring
+    # the illustrated homepage entry when it also exists in the archive.
+    def terms(items):
+        return ' '.join(' '.join(row) for row in items)
+    sections=[
+        ('about','About Me','Yinqiu Liu · 刘寅秋',' '.join(profile['intro'])),
+        ('news','News','Recent updates',terms(news)),
+        ('research','Research interests','Agentic AI and networking',' '.join(r['title']+' '+r['example'] for r in profile['directions'])),
+        ('education','Education','Degrees and advisors',terms(profile['education'])),
+        ('visits','Research visits','Visiting appointments and hosts',terms(profile['visits'])),
+        ('selected','Selected publications','Papers and figures',''),
+        ('service','Academic service','Editorial work, conferences and reviewing',terms(services)),
+        ('honors','Selected honors','Awards and scholarships',terms(honors)),
+        ('publications','All publications','Search the full list','papers bibliography'),
+        ('cv','CV','Curriculum vitae','resume')]
+    entries=[dict(title=title,detail=detail,url=dest(key),terms=extra) for key,title,detail,extra in sections]
+    seen=set()
+    for p in profile['selected']+records:
+        cid=p.get('link','')
+        if cid and cid in seen:continue
+        seen.add(cid)
+        if 'fig' in p:
+            url=dest('paper-'+p['fig'])
+        else:
+            url=('' if PREVIEW else dest('publications'))+'#'+record_id(p)
+        entries.append(dict(title=p['title'],url=url,detail=f"{p['label']} · {p['year']}",
+                            terms=p['authors']+' '+p['venue']))
+    return json.dumps(entries,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
+
+def search_dialog():
+    return f"""<dialog id="site-search" aria-labelledby="search-title">
+<div class="toolbar"><b id="search-title">Search this site</b><button type="button" id="close-search" aria-label="Close search">{icon('close')}</button></div>
+<div class="site-query-wrap">{icon('search')}<input id="site-query" type="search" autofocus autocomplete="off" aria-label="Search by paper, author or topic" placeholder="Search by paper, author or topic"></div>
+<span id="search-status" role="status"></span><ul id="site-results"></ul></dialog>
+<script type="application/json" id="site-index">{search_index()}</script>"""
+
 def archive():
     years=sorted(set(r['year'] for r in records),reverse=True)
     count=f'{len(records)} records &nbsp; / &nbsp; {min(years)} – {max(years)}'
@@ -162,7 +220,7 @@ def archive():
             if r['year']!=y:continue
             assert r['kind'] in ('Journal','Conference','Preprint','Other') and isinstance(y,int)
             assert urlparse(r['link']).netloc=='scholar.google.com'
-            group.append(f'''<li class="record" data-kind="{r['kind']}" data-year="{y}"><div><span class="venue-label">{h(r['label'])}</span> <small>{r['kind']}</small></div>
+            group.append(f'''<li class="record" id="{record_id(r)}" data-kind="{r['kind']}" data-year="{y}"><div><span class="venue-label">{h(r['label'])}</span> <small>{r['kind']}</small></div>
 <div><h3>{external(r['link'],r['title'],arr=False)}</h3> <p class="authors">{authors(r)}</p> <p class="venue">{h(r['venue'])}</p></div>{icon('up')}</li>''')
         groups.append(f'<section class="yearblock"><h2>{y}</h2><ul class="group">'+''.join(group)+'</ul></section>')
     return f'''<div class="wide" id="publications"><div class="sectionhead">{heading('selected','Publications',1)}{external(scholar,'Google Scholar')}</div>
@@ -192,8 +250,8 @@ def page(key):
         js='<script>'+(FILES/'site.js').read_text()+'</script>'
         body=home()+archive()+cv()
     else:
-        css='<link rel="stylesheet" href="/assets/academic/site.css?v=6">'
-        js='<script src="/assets/academic/site.js"></script>'
+        css='<link rel="stylesheet" href="/assets/academic/site.css?v=7">'
+        js='<script src="/assets/academic/site.js?v=7"></script>'
         body={'home':home,'publications':archive,'cv':cv}[key]()
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -202,7 +260,7 @@ def page(key):
 {css}</head>
 <body id="top" data-page="{key}">{header()}
 <main class="shell" id="main">{body}</main>
-<footer class="shell"><span>© Yinqiu Liu &nbsp;·&nbsp; Singapore</span><span class="footerlinks"><a class="toplink" href="#" onclick="window.scrollTo(0,0);return false">Back to top ↑</a></span></footer>{js}</body></html>'''
+<footer class="shell"><span>© Yinqiu Liu &nbsp;·&nbsp; Singapore</span><span class="footerlinks"><a class="toplink" href="#" onclick="window.scrollTo(0,0);return false">Back to top ↑</a></span></footer>{search_dialog()}{js}</body></html>'''
 if __name__=='__main__':
     if PREVIEW:
         Path(sys.argv[sys.argv.index('--preview')+1]).write_text(page('preview'))

@@ -15,6 +15,12 @@ node _academic/check-ui.cjs
 
 Open the HTML file in a browser. The preview contains the portrait, university artwork, every selected figure and the full publication list. External links open the original publications. The Python test deliberately simulates an unavailable public profile and checks that previous records survive. The JavaScript test exercises the event handlers using local fixtures.
 
+## Navigation and search
+
+The header links to sections of the homepage. The full bibliography is at /publications/. The search icon or the slash key opens a local search over sections, authors, titles, venues and years. Search queries stay in the browser. Each selected paper links to its illustrated entry. Other records link to the corresponding publication in the archive using the Scholar citation suffix. The index is generated with the layouts, including after a successful Scholar refresh.
+
+The venue menu filters the illustrated publications without changing their order. Direct links to hidden results restore the full set.
+
 ## Repository changes
 
 Production builds run on master and publish to gh-pages. Pull requests run the checks and build the site without publishing.

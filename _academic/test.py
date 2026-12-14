@@ -28,10 +28,14 @@ class Checker(HTMLParser):
 def check():
     a=build.records
     assert len({sync.citation(p['link']) for p in a})==len(a) and all(sync.citation(p['link']) for p in a)
-    for k in ('home','publications','cv'):
-        c=Checker()
+    index=json.loads(build.search_index())
+    assert len({item['url'] for item in index})==len(index)
+    targets={k:Checker() for k in ('home','publications','cv')}
+    for k,c in targets.items():
         page=build.page(k)
         c.feed(page)
+        assert {'site-query','site-index','site-search','open-search','close-search','site-results'}<=c.ids
+        if k!='publications':assert 'World’s Top 2% Scientists, Stanford University and Elsevier' in page
         assert 'NetAI' in page and 'Research Fellow' in page
         assert 'IEEE AIoTC' not in page and 'shipyard' not in page.lower() and 'researcher' not in page.lower()
         assert all((build.ROOT/f[1:]).read_bytes()[8:12]==b'WEBP' for f in c.images)
@@ -44,6 +48,10 @@ def check():
 
             assert 'mailto:'+build.email in c.links and build.email.replace('@','[AT]') in page
         if k=='home':
+            assert {'venue-filter','venue-control','selected-list','venue-status'}<=c.ids
+            assert page.count('data-venue=')==len(build.profile['selected'])
+            assert all(f'<option value="{p["label"]}">' in page for p in build.profile['selected'])
+            assert page.index('id="news"')<page.index('id="research"')
             assert c.tags.count('exchange')==c.tags.count('scholar-card')==1
             assert 'ACM CSUR</span><span>2025 &nbsp;·&nbsp; Journal' in page
             metrics=json.loads((build.HERE/'metrics.json').read_text())
@@ -62,6 +70,10 @@ def check():
         if k=='publications':
             assert c.tags.count('venue-label')==len(a)
             assert not c.images and c.tags.count('record')==len(a)
+    for item in index:
+        path,_,fragment=item['url'].partition('#')
+        page_key={'/':'home','/cv/':'cv','/publications/':'publications'}[path]
+        assert not fragment or fragment in targets[page_key].ids,item['url']
     sid=sync.AUTHOR
     html='<div id="gsc_prf_in">Yinqiu Liu</div><table><tr class="gsc_a_tr"><td class="gsc_a_t"><a class="gsc_a_at" href="/citations?view_op=view_citation&amp;citation_for_view='+sid+'%3AexampleABC">Title &amp; demo</a><div class="gs_gray">Y Liu, A Example</div><div class="gs_gray">IEEE Transactions on Mobile Computing<span>, 2026</span></div></td><td class="gsc_a_y"><span>2026</span></td></tr></table>'
     parser=sync.Scholar()
