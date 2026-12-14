@@ -192,7 +192,7 @@ def page(key):
         js='<script>'+(FILES/'site.js').read_text()+'</script>'
         body=home()+archive()+cv()
     else:
-        css='<link rel="stylesheet" href="/assets/academic/site.css?v=5">'
+        css='<link rel="stylesheet" href="/assets/academic/site.css?v=6">'
         js='<script src="/assets/academic/site.js"></script>'
         body={'home':home,'publications':archive,'cv':cv}[key]()
     base='https://yinqiuliu.github.io' if PREVIEW else ''
