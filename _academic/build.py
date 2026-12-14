@@ -22,10 +22,9 @@ email_href='mailto:'+email.replace('@','&#64;')
 brand='''<span class="netai" aria-hidden="true"><svg viewBox="0 0 27 27" fill="none"><path d="M4 23V4L23 23V4" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round"/><g fill="#008ea8" stroke="#fff" stroke-width="1.1"><circle cx="4" cy="23" r="4"/><circle cx="23" cy="4" r="4"/></g></svg>et<span>AI</span></span>'''
 def icon(key):
     return f'<svg class="ic {key}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">{icons[key]}</svg>'
-section_icons={'about':'profile','research':'network','news':'newsprint','education':'school',
-               'visits':'globe','selected':'book','service':'community','honors':'trophy'}
 def heading(section,title,level=2):
-    return f'<h{level} class="section-title">{icon(section_icons[section])}{h(title)}</h{level}>'
+    symbol=icons['sections'][section]
+    return f"""<h{level} class="section-title"><svg class="section-icon" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">{symbol}</svg>{h(title)}</h{level}>"""
 
 # The connector stays between the articles when the layout stacks on small screens.
 exchange="""<div class="exchange" role="img" aria-label="AI agents optimize networks, and networks help agents coordinate.">
@@ -193,7 +192,7 @@ def page(key):
         js='<script>'+(FILES/'site.js').read_text()+'</script>'
         body=home()+archive()+cv()
     else:
-        css='<link rel="stylesheet" href="/assets/academic/site.css?v=4">'
+        css='<link rel="stylesheet" href="/assets/academic/site.css?v=5">'
         js='<script src="/assets/academic/site.js"></script>'
         body={'home':home,'publications':archive,'cv':cv}[key]()
     base='https://yinqiuliu.github.io' if PREVIEW else ''
