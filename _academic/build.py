@@ -145,7 +145,7 @@ def home():
 {schools('visits','Research visits','visits')}
 <section data-tab="publications" id="selected"><div class="sectionhead">{heading('selected','Selected publications')}{more}</div>
 <div class="papers">{''.join(paper(p) for p in profile['selected'])}</div>
-<a class="more" href="{dest('publications')}">Browse all {len(records)} records {icon('right')}</a></section>
+<a class="more" href="{dest('publications')}">Browse all records {icon('right')}</a></section>
 <section data-tab="service" id="service">{heading('service','Academic service')}{rows(services)}</section>
 <section data-tab="service" id="honors">{heading('honors','Selected honors')}{rows(honors)}</section></div>
 <dialog aria-labelledby="figure-name" id="viewer"><div class="toolbar"><b id="figure-label"></b><button aria-label="Close figure" id="close-figure" autofocus>{icon('close')}</button></div>

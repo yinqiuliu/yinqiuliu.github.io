@@ -50,6 +50,7 @@ def check():
             assert sync.valid_metrics(metrics) and build.scholar in c.links
             assert all(f"<b>{metrics[key]:,}</b>" in page for key in ('citations','h_index','i10_index'))
 
+            assert 'Browse all records' in page
             assert 'View figure' not in page and '<div class="actions"></div>' not in page
             assert page.count('class="tag"')==page.count('data-figure=')==len(build.profile['selected'])
             assert 'id="paper-dwm"' not in page and '<strong class="role">Research Fellow</strong>' in page
