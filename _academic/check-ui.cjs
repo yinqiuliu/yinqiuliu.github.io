@@ -41,7 +41,7 @@ object('#venue-control').hidden=true
 object('#site-results').querySelector=()=>object('#site-results').children[0]?.children[0]
 records.forEach((el,i)=>{el.id='record-'+i;map.set('#'+el.id,el)})
 const siteIndex=[
-  ...Array.from({length:8},(_,i)=>({title:'Section '+i,url:'#about',detail:'Home'})),
+  ...Array.from({length:8},(_,i)=>({title:'Section '+i,url:'#about',detail:'Home',terms:i===0?'SEED':''})),
   {title:'<b>SEED</b>',detail:'IEEE INFOCOM',terms:'café',url:'#paper-seed'},
   ...records.map((r,i)=>({title:'Archive paper '+i,detail:'By Yinqiu Liu',terms:'unique'+i+'end',url:'#'+r.id}))
 ]
@@ -114,6 +114,10 @@ document.fire('keydown',shortcut)
 assert(modal.open && input.focused && input.selected)
 assert.equal(results.children.length,8)
 assert.equal(object('#search-status').textContent,'Jump to a section')
+type('seed')
+assert.equal(results.children.length,2)
+assert.equal(results.children[0].children[0].href,'#paper-seed')
+assert.equal(results.children[1].children[0].href,'#about')
 type('UnmatchedXYZ')
 assert.equal(results.children.length,0)
 input.fire('keydown',{key:'Enter'})

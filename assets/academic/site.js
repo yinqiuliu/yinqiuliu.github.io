@@ -142,11 +142,21 @@
 
   const dialog = one('#site-search'), input = one('#site-query'), list = one('#site-results');
   const index = JSON.parse(one('#site-index').textContent).map(item => ({
-    ...item, text:normalize([item.title, item.detail, item.terms].join(' '))
+    ...item, heading:normalize(item.title), text:normalize([item.title, item.detail, item.terms].join(' '))
   }));
   function showResults() {
-    const words = normalize(input.value).split(' ').filter(Boolean);
+    const query = normalize(input.value);
+    const words = query.split(' ').filter(Boolean);
     const matches = index.filter(item => words.every(word => item.text.includes(word)));
+    // Enter opens the first hit. Prefer the named work to mentions in News or Research.
+    function priority({heading}) {
+      if (heading === query) return 0;
+      if (heading.startsWith(query)) return 1;
+      if (heading.includes(query)) return 2;
+      if (words.every(word => heading.includes(word))) return 3;
+      return 4;
+    }
+    if (query) matches.sort((a, b) => priority(a) - priority(b));
     const n = matches.length;
     one('#search-status').textContent = !words.length ? 'Jump to a section' :
       !n ? 'No results. Try a different name or keyword.' :

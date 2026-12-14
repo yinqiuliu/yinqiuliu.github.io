@@ -251,7 +251,7 @@ def page(key):
         body=home()+archive()+cv()
     else:
         css='<link rel="stylesheet" href="/assets/academic/site.css?v=7">'
-        js='<script src="/assets/academic/site.js?v=7"></script>'
+        js='<script src="/assets/academic/site.js?v=8"></script>'
         body={'home':home,'publications':archive,'cv':cv}[key]()
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
