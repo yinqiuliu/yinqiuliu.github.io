@@ -137,7 +137,7 @@ def rows(items,limit=0):
 def home():
     intro=h(profile['intro'][0]).replace('Nanyang Technological University',external('https://www.ntu.edu.sg/','Nanyang Technological University',arr=False))
     return f'''<div id="home" class="home">{aside()}<div class="bodycol">
-<section data-tab="about" id="about">{heading('about','Bio',1)}<p>{intro} {research_intro()}</p></section>
+<section data-tab="about" id="about">{heading('about','About Me',1)}<p>{intro} {research_intro()}</p></section>
 <section data-tab="research" id="research">{heading('research','Research interests')}
 <div class="directions">{exchange.join(direction(r) for r in profile['directions'])}</div></section>
 <section data-tab="research" id="news"><div class="sectionhead">{heading('news','News')}<button id="more-news" aria-expanded="false" aria-controls="news-list"><span>More news</span> {icon('down')}</button></div><div id="news-list">{rows(news,4)}</div></section>
