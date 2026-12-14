@@ -16,6 +16,8 @@ icons=json.loads((HERE/'icons.json').read_text())
 scholar='https://scholar.google.com/citations?user=KCdBiSMAAAAJ&hl=en'
 github='https://github.com/Lancelot1998'
 email='yinqiu.liu@ntu.edu.sg'
+email_display=email.replace('@','[AT]')
+email_href='mailto:'+email.replace('@','&#64;')
 brand='''<span class="netai" aria-hidden="true"><svg viewBox="0 0 27 27" fill="none"><path d="M4 23V4L23 23V4" stroke="currentColor" stroke-width="4.2" stroke-linejoin="round"/><g fill="#008ea8" stroke="#fff" stroke-width="1.1"><circle cx="4" cy="23" r="4"/><circle cx="23" cy="4" r="4"/></g></svg>et<span>AI</span></span>'''
 def icon(key):
     return f'<svg class="ic {key}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">{icons[key]}</svg>'
@@ -59,7 +61,7 @@ def aside():
 <div class="photo"><img src="{asset('portrait')}" alt="Yinqiu Liu at UCLA" fetchpriority="high"></div>
 <div><div class="name"><b>Yinqiu Liu</b><span lang="zh-Hans">刘寅秋</span></div>
 <strong class="role">Research Fellow</strong><p class="affil">College of Computing and Data Science<br>Nanyang Technological University<br>Singapore</p></div>
-<div class="contact"><a href="mailto:{email}">{icon('mail')} {email}</a>
+<div class="contact"><a href="{email_href}">{icon('mail')} {email_display}</a>
 <a target="_blank" rel="noopener noreferrer" href="{h(scholar)}">{icon('school')} Google Scholar</a>
 <a target="_blank" rel="noopener noreferrer" href="{github}">{icon('github')} GitHub</a></div></aside>'''
 def schools(key,title,anchor):
@@ -77,11 +79,11 @@ def paper(p):
     links=''.join(external(p[k],txt) for k,txt in [('doi','DOI'),('arxiv','arXiv'),('link','Scholar')] if p.get(k))
     fig=p['fig']
     title=external(p.get('doi') or p.get('arxiv') or p['link'],p['title'],arr=False) if p.get('link') else h(p['title'])
-    act=links or f'<button data-figure="art-{fig}">View figure</button>'
+    actions=f'<div class="actions">{links}</div>' if links else ''
     return f'''<article class="paper" id="paper-{fig}">
 <button class="thumb" aria-label="Enlarge figure for {h(p['title'])}" data-figure="art-{fig}"><img id="art-{fig}" src="{asset(fig)}" loading="lazy" alt="{h(p['caption'])}" data-credit="{h(p['source'])}"><span>Enlarge {icon('plus')}</span></button>
-<div><div class="meta"><span class="tag {p['kind'].lower()}">{h(label)}</span><span>{p['year']} &nbsp;·&nbsp; {h(category)}</span></div>
-<h3>{title}</h3><p class="authors">{authors(p)}</p><p class="venue">{h(p['venue'])}</p><div class="actions">{act}</div></div></article>'''
+<div><div class="meta"><span class="tag">{h(label)}</span><span>{p['year']} &nbsp;·&nbsp; {h(category)}</span></div>
+<h3>{title}</h3><p class="authors">{authors(p)}</p><p class="venue">{h(p['venue'])}</p>{actions}</div></article>'''
 services=[
  ('2026','Lead chair, IEEE GLOBECOM workshop on agentic AI for wireless networks'),
  ('2026','Lead organizer, IEEE WCNC Young Professionals program'),
@@ -133,7 +135,7 @@ def archive():
             if r['year']!=y:continue
             assert r['kind'] in ('Journal','Conference','Preprint','Other') and isinstance(y,int)
             assert urlparse(r['link']).netloc=='scholar.google.com'
-            group.append(f'''<li class="record" data-kind="{r['kind']}" data-year="{y}"><div><strong{' class="infocom"' if r['label']=='INFOCOM' else ''}>{h(r['label'])}</strong> <small>{r['kind']}</small></div>
+            group.append(f'''<li class="record" data-kind="{r['kind']}" data-year="{y}"><div><span class="venue-label">{h(r['label'])}</span> <small>{r['kind']}</small></div>
 <div><h3>{external(r['link'],r['title'],arr=False)}</h3> <p class="authors">{authors(r)}</p> <p class="venue">{h(r['venue'])}</p></div>{icon('up')}</li>''')
         groups.append(f'<section class="yearblock"><h2>{y}</h2><ul class="group">'+''.join(group)+'</ul></section>')
     return f'''<div class="wide" id="publications"><div class="sectionhead"><h1>Publications</h1>{external(scholar,'Google Scholar')}</div>
@@ -149,7 +151,7 @@ def cv():
         entries+=f'<h2>{t}</h2>'+rows([(d,degree+' · '+place+' · '+mentor) for _,place,degree,mentor,d,_,_ in profile[k]])
     items=''.join('<li>'+ (external(p['link'],p['title'],arr=False) if p.get('link') else h(p['title']))+'. <i>'+h(p['venue'])+'</i>, '+str(p['year'])+(' · '+h(p['status']) if p.get('status') and p['kind']!='Conference' else '')+role_note(p)+'.</li>' for p in profile['selected'])
     return f'''<div id="cv" class="wide"><div class="sectionhead"><h1>Yinqiu Liu <span lang="zh-Hans">刘寅秋</span></h1><button class="print" id="print">{icon('print')} Print / PDF</button></div>
-<p class="subtle">Research Fellow · Nanyang Technological University, Singapore<br><a href="mailto:{email}">{email}</a> · {external(scholar,'Google Scholar')}</p>
+<p class="subtle">Research Fellow · Nanyang Technological University, Singapore<br><a href="{email_href}">{email_display}</a> · {external(scholar,'Google Scholar')}</p>
 <h2>Research</h2><p>{research_intro()}</p><p>{' '.join(h(r['summary']) for r in profile['directions'])}</p>
 {entries}<h2>Selected publications and preprints</h2><ol>{items}</ol>{more}
 <h2>Academic service</h2>{rows(services)}<h2>Selected honors</h2>{rows(honors)}</div>'''
@@ -160,7 +162,7 @@ def page(key):
         js='<script>'+(FILES/'site.js').read_text()+'</script>'
         body=home()+archive()+cv()
     else:
-        css='<link rel="stylesheet" href="/assets/academic/site.css?v=2">'
+        css='<link rel="stylesheet" href="/assets/academic/site.css?v=3">'
         js='<script src="/assets/academic/site.js"></script>'
         body={'home':home,'publications':archive,'cv':cv}[key]()
     base='https://yinqiuliu.github.io' if PREVIEW else ''

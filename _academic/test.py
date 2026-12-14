@@ -36,7 +36,11 @@ def check():
         assert 'IEEE AIoTC' not in page and 'shipyard' not in page.lower() and 'researcher' not in page.lower()
         assert all((build.ROOT/f[1:]).read_bytes()[8:12]==b'WEBP' for f in c.images)
         assert all((not link.startswith('#') or len(link)==1 or link[1:] in c.ids) for link in c.links)
+        if k in ('home','cv'):
+            assert 'mailto:'+build.email in c.links and build.email.replace('@','[AT]') in page
         if k=='home':
+            assert 'View figure' not in page and '<div class="actions"></div>' not in page
+            assert page.count('class="tag"')==page.count('data-figure=')==len(build.profile['selected'])
             assert 'id="paper-dwm"' not in page and '<strong class="role">Research Fellow</strong>' in page
             assert all('id="paper-'+r['paper']+'"' in page for r in build.profile['directions'])
             assert c.tags.count('thumb')==c.tags.count('tag')==len(build.profile['selected'])
@@ -44,6 +48,7 @@ def check():
             assert 'experience' not in c.ids and c.tags.count('direction')==len(build.profile['directions'])
             assert c.tags.count('authorship')==sum(bool(build.role_note(p)) for p in build.profile['selected'])
         if k=='publications':
+            assert c.tags.count('venue-label')==len(a)
             assert not c.images and c.tags.count('record')==len(a)
     sid=sync.AUTHOR
     html='<div id="gsc_prf_in">Yinqiu Liu</div><table><tr class="gsc_a_tr"><td class="gsc_a_t"><a class="gsc_a_at" href="/citations?view_op=view_citation&amp;citation_for_view='+sid+'%3AexampleABC">Title &amp; demo</a><div class="gs_gray">Y Liu, A Example</div><div class="gs_gray">IEEE Transactions on Mobile Computing<span>, 2026</span></div></td><td class="gsc_a_y"><span>2026</span></td></tr></table>'
