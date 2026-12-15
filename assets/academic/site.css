@@ -136,6 +136,8 @@ aside{align-self:start;position:sticky;top:calc(var(--header) + 30px)}
 time{color:var(--muted);font-weight:500;font-size:.95em}
 li.school{display:grid;grid-template-columns:98px minmax(0,1fr) auto;align-items:center;gap:18px;padding:19px 0;border-bottom:1px solid var(--line)}
 li.school img{width:65px;height:65px;object-fit:contain;margin:auto}
+/* Compensate for the white margins and light outer lettering in the SKKU seal. */
+li.school img.skku{transform:translateX(-1px) scale(1.32)}
 li.school .ntu{width:94px}
 li.school .ucla,li.school .sustech{width:88px}
 li.school h3{font-size:17px;margin-bottom:4px}
