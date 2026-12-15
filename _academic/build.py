@@ -266,7 +266,7 @@ def page(key):
         js='<script>'+(FILES/'site.js').read_text()+'</script>'
         body=home()+archive()+cv()
     else:
-        css='<link rel="stylesheet" href="/assets/academic/site.css?v=11">'
+        css='<link rel="stylesheet" href="/assets/academic/site.css?v=12">'
         js='<script src="/assets/academic/site.js?v=8"></script>'
         body={'home':home,'publications':archive,'cv':cv}[key]()
     return f'''<!doctype html>
