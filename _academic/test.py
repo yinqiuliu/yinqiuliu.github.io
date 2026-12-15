@@ -22,6 +22,7 @@ class Checker(HTMLParser):
             self.ids.add(a['id'])
         if t=='a': self.links.append(a['href'])
         if t=='img' and a.get('src'):self.images.append(a['src'])
+        if t=='image' and a.get('href'):self.images.append(a['href'])
         self.tags.extend(a.get('class','').split())
         if t=='li' and 'school' in a.get('class','').split():self.schools+=1
 
@@ -80,6 +81,8 @@ def check():
             assert all('id="paper-'+r['paper']+'"' in page for r in build.profile['directions'])
             assert c.tags.count('thumb')==c.tags.count('tag')==len(build.profile['selected'])
             assert c.schools==len(build.profile['education'])+len(build.profile['visits'])
+            assert page.count('viewBox="10 15 127 129"')==1
+            assert c.images.count('/assets/academic/skku.webp')==1
             assert 'experience' not in c.ids and c.tags.count('direction')==len(build.profile['directions'])
             assert c.tags.count('authorship')==sum(bool(build.role_note(p)) for p in build.profile['selected'])
         if k=='publications':

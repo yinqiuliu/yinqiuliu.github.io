@@ -89,11 +89,18 @@ def mentor_name(logo,name):
     honors=profile['mentor_honors'].get(logo,[])
     if not honors:return h(name)
     return h(name)+' <span class="credentials">('+h(', '.join(honors))+')</span>'
+def school_mark(logo):
+    if logo=='skku':
+        # The first and last non-white pixels are x=10..136 and y=15..143.
+        return (f'<svg class="skku" aria-hidden="true" viewBox="10 15 127 129" overflow="hidden">'
+                f'<image href="{asset(logo)}" width="143" height="161"/></svg>')
+    return f'<img class="{logo}" loading="lazy" src="{asset(logo)}" alt="">'
+
 def schools(key,title,anchor):
     rows=[]
     for logo,place,degree,host,dates,city,url in profile[key]:
         label={'education':'Advisor · ','visits':'Host · '}[key]
-        rows.append(f'''<li class="school"><img class="{logo}" loading="lazy" src="{asset(logo)}" alt="">
+        rows.append(f'''<li class="school">{school_mark(logo)}
 <div><h3>{external(url,place,arr=False)}</h3><p>{h(degree)}</p><span class="mentor">{label}{mentor_name(logo,host)}</span></div>
 <div class="loc"><time>{h(dates)}</time><span>{h(city)}</span></div></li>''')
     return f'<section data-tab="education" id="{anchor}">{heading(key,title)}<ul class="schools">'+''.join(rows)+'</ul></section>'
@@ -259,7 +266,7 @@ def page(key):
         js='<script>'+(FILES/'site.js').read_text()+'</script>'
         body=home()+archive()+cv()
     else:
-        css='<link rel="stylesheet" href="/assets/academic/site.css?v=10">'
+        css='<link rel="stylesheet" href="/assets/academic/site.css?v=11">'
         js='<script src="/assets/academic/site.js?v=8"></script>'
         body={'home':home,'publications':archive,'cv':cv}[key]()
     return f'''<!doctype html>
