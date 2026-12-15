@@ -116,14 +116,19 @@ services=[
  ('2026','Moderator, IEEE ICC Young Professionals panel'),
  ('2025','Moderator, IEEE GLOBECOM Young Professionals panel'),
  ('Reviewing','Reviewer for the NWO Open Technology Programme (Dutch Research Council), IET book proposals, and 50+ IEEE/ACM journals and conferences.')]
-honors=[('2026','World’s Top 2% Scientists, Stanford University and Elsevier'),
- ('2026','IEEE Signal Processing Society Scholarship'),
- ('2026','Outstanding Paper Award, IEEE CBDCom'),
- ('2025','IEEE Vehicular Technology Society Student Scholarship Award'),
- ('2025','Best Paper Awards at IEEE WCSP and IEEE IWCMC'),
- ('2025','First place, IEEE ComSoc SPCC Student Competition'),
- ('2024','Silver Award, IEEE ComSoc SocMeta Student Competition'),
- ('2020','First-Class Outstanding Undergraduate Thesis, Jiangsu Province, China')]
+honors=profile['honors']
+def honor_list(cv=False):
+    prefix='cv-' if cv and PREVIEW else ''
+    blocks=[]
+    for year in sorted(honors,reverse=True):
+        items=[]
+        for award in honors[year]:
+            name=award['title']
+            label=external(award['url'],name,'award-source',arr=False) if award.get('url') else h(name)
+            items.append(f'<li id="{prefix}honor-{h(award["id"])}">{label}</li>')
+        blocks.append(f'<div class="honor-year"><h3>{h(year)}</h3><ul>{"".join(items)}</ul></div>')
+    return (f'<section id="{prefix}honors" data-tab="honors">'+heading('honors','Honors and awards')+
+            '<div class="honor-list">'+''.join(blocks)+'</div></section>')
 news=profile['news']+[
  ('Jun 2026','I moderated the IEEE ICC Young Professionals panel on language models and agentic AI in wireless networks.'),
  ('Apr 2026','I organized the IEEE WCNC Young Professionals program.'),
@@ -165,7 +170,7 @@ def home():
 <div class="papers" id="selected-list">{''.join(paper(p) for p in profile['selected'])}</div>
 <a class="more" href="{dest('publications')}">Browse all records {icon('right')}</a></section>
 <section data-tab="service" id="service">{heading('service','Academic service')}{rows(services)}</section>
-<section data-tab="honors" id="honors">{heading('honors','Selected honors')}{rows(honors)}</section></div>
+{honor_list()}</div>
 <dialog aria-labelledby="figure-name" id="viewer"><div class="toolbar"><b id="figure-label"></b><button aria-label="Close figure" id="close-figure" autofocus>{icon('close')}</button></div>
 <figure><img id="large" alt=""><figcaption><b id="figure-name"></b><span id="figure-paper"></span></figcaption></figure></dialog></div>'''
 def record_id(record):
@@ -184,7 +189,7 @@ def search_index():
         ('visits','Research visits','Visiting appointments and hosts',terms(profile['visits'])),
         ('selected','Selected publications','Papers and figures',''),
         ('service','Academic service','Editorial work, conferences and reviewing',terms(services)),
-        ('honors','Selected honors','Awards and scholarships',terms(honors)),
+        ('honors','Honors and awards','Scholarships, competitions and travel grants','recognition'),
         ('publications','All publications','Search the full list','papers bibliography'),
         ('cv','CV','Curriculum vitae','resume')]
     entries=[dict(title=title,detail=detail,url=dest(key),terms=extra) for key,title,detail,extra in sections]
@@ -199,6 +204,10 @@ def search_index():
             url=('' if PREVIEW else dest('publications'))+'#'+record_id(p)
         entries.append(dict(title=p['title'],url=url,detail=f"{p['label']} · {p['year']}",
                             terms=p['authors']+' '+p['venue']))
+    for year in sorted(honors,reverse=True):
+        for award in honors[year]:
+            entries.append(dict(title=award['title'],url=dest('honor-'+award['id']),
+                                detail=f"Honors · {year}",terms=award.get('keywords','')))
     return json.dumps(entries,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
 
 def search_dialog():
@@ -242,7 +251,7 @@ def cv():
 <p class="subtle">Research Fellow · Nanyang Technological University, Singapore<br><a href="{email_href}">{email_display}</a> · {external(scholar,'Google Scholar')}</p>
 {heading('research','Research')}<p>{research_intro()}</p><p>{' '.join(h(r['summary']) for r in profile['directions'])}</p>
 {entries}{heading('selected','Selected publications and preprints')}<ol>{items}</ol>{more}
-{heading('service','Academic service')}{rows(services)}{heading('honors','Selected honors')}{rows(honors)}</div>'''
+{heading('service','Academic service')}{rows(services)}{honor_list(cv=True)}</div>'''
 def page(key):
     title={'home':'Yinqiu Liu | Nanyang Technological University','publications':'Publications | Yinqiu Liu','cv':'Academic CV | Yinqiu Liu','preview':'Yinqiu Liu | Nanyang Technological University'}[key]
     if PREVIEW:
@@ -250,7 +259,7 @@ def page(key):
         js='<script>'+(FILES/'site.js').read_text()+'</script>'
         body=home()+archive()+cv()
     else:
-        css='<link rel="stylesheet" href="/assets/academic/site.css?v=8">'
+        css='<link rel="stylesheet" href="/assets/academic/site.css?v=9">'
         js='<script src="/assets/academic/site.js?v=8"></script>'
         body={'home':home,'publications':archive,'cv':cv}[key]()
     return f'''<!doctype html>

@@ -293,5 +293,126 @@
       "Fellow of the Korean Academy of Science and Technology",
       "Life Member of the National Academy of Engineering of Korea"
     ]
+  },
+  "honors": {
+    "2026": [
+      {
+        "id": "stanford",
+        "title": "World’s Top 2% Scientists, Stanford University and Elsevier"
+      },
+      {
+        "id": "sps",
+        "title": "IEEE Signal Processing Society Scholarship",
+        "keywords": "IEEE SPS"
+      },
+      {
+        "id": "cbdcom",
+        "title": "Outstanding Paper Award, 12th IEEE CBDCom"
+      },
+      {
+        "id": "icc-student",
+        "title": "IEEE ComSoc Student Travel Grant, IEEE ICC"
+      },
+      {
+        "id": "icc-panel",
+        "title": "Travel grant for moderating the IEEE ICC Young Professionals Panel"
+      },
+      {
+        "id": "tifs",
+        "title": "One of the 25 most downloaded IEEE TIFS articles (2025–2026)",
+        "url": "https://doi.org/10.1109/TIFS.2025.3570202",
+        "keywords": "Top 25 IEEE Signal Processing Society SPS"
+      }
+    ],
+    "2025": [
+      {
+        "id": "vts",
+        "title": "IEEE Vehicular Technology Society Student Scholarship Award",
+        "keywords": "IEEE VTS"
+      },
+      {
+        "id": "wcsp",
+        "title": "Best Paper Award, 17th IEEE WCSP"
+      },
+      {
+        "id": "iwcmc",
+        "title": "Best Paper Award, 21st IEEE IWCMC",
+        "url": "https://www3.ntu.edu.sg/home/dniyato/BPA_IWCMC%202025.pdf"
+      },
+      {
+        "id": "spcc",
+        "title": "First Place, IEEE ComSoc SPCC TC Student Competition (with travel grant)"
+      },
+      {
+        "id": "tnse",
+        "title": "Exemplary Reviewer, IEEE Transactions on Network Science and Engineering (TNSE)"
+      },
+      {
+        "id": "globecom-panel",
+        "title": "Travel grant for moderating the IEEE GLOBECOM Young Professionals Panel"
+      }
+    ],
+    "2024": [
+      {
+        "id": "apple",
+        "title": "One of three NTU nominees for the 2025–26 Apple Scholars in AI/ML PhD Fellowship",
+        "keywords": "nomination AIML"
+      },
+      {
+        "id": "sntc-silver",
+        "title": "Silver Award, IEEE ComSoc SNTC SocMeta Student Competition",
+        "keywords": "Social Networks Technical Committee"
+      },
+      {
+        "id": "comsoc-2024",
+        "title": "Honorary Mention, IEEE ComSoc Student Competition",
+        "keywords": "honorable mention Gaiety",
+        "url": "https://www.comsoc.org/engagement-community/competitions/ieee-comsoc-student-competition/winners"
+      }
+    ],
+    "2023": [
+      {
+        "id": "sntc-first",
+        "title": "First Prize, IEEE ComSoc SNTC SocMeta Student Competition",
+        "url": "https://personal.ntu.edu.sg/dniyato/Student_Award_2024_Hongyang.pdf",
+        "keywords": "Social Networks Technical Committee"
+      },
+      {
+        "id": "comsoc-2023",
+        "title": "Honorary Mention, IEEE ComSoc Student Competition",
+        "keywords": "honorable mention Artificial Intelligence-driven Eyewear",
+        "url": "https://www.comsoc.org/engagement-community/competitions/ieee-comsoc-student-competition/winners"
+      },
+      {
+        "id": "ntu",
+        "title": "NTU Research Scholarship (2023–2027)"
+      }
+    ],
+    "2022": [
+      {
+        "id": "ucla",
+        "title": "Second Place, UCLA ECE 209AS Engineering Interactive System Demo"
+      }
+    ],
+    "2020": [
+      {
+        "id": "thesis",
+        "title": "First-Class Outstanding Undergraduate Thesis, Jiangsu Province, China"
+      }
+    ],
+    "2018": [
+      {
+        "id": "njupt-scholarship",
+        "title": "First-Class Scholarship, Nanjing University of Posts and Telecommunications (NJUPT)"
+      },
+      {
+        "id": "njupt-prize",
+        "title": "Grand Prize, NJUPT “Internet+” Entrepreneurship Competition"
+      },
+      {
+        "id": "njupt-merit",
+        "title": "Merit Student, NJUPT"
+      }
+    ]
   }
 }

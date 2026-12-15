@@ -30,6 +30,14 @@ def check():
     assert len({sync.citation(p['link']) for p in a})==len(a) and all(sync.citation(p['link']) for p in a)
     index=json.loads(build.search_index())
     assert len({item['url'] for item in index})==len(index)
+    awards=[a for group in build.honors.values() for a in group]
+    award_ids={'honor-'+a['id'] for a in awards}
+    assert len(awards)==len(award_ids)
+    assert {'/#'+k for k in award_ids}<={item['url'] for item in index}
+    for year in ['2024','2023']:
+        assert any('Honorary Mention' in row['title'] for row in build.honors[year])
+        assert any('SNTC' in row['title'] for row in build.honors[year])
+    assert {'honor-wcsp','honor-iwcmc','honor-apple','honor-icc-student'}<=award_ids
     targets={k:Checker() for k in ('home','publications','cv')}
     for k,c in targets.items():
         page=build.page(k)
@@ -42,6 +50,9 @@ def check():
         assert all((not link.startswith('#') or len(link)==1 or link[1:] in c.ids) for link in c.links)
         assert c.tags.count('section-title')==c.tags.count('section-icon')=={'home':8,'publications':1,'cv':6}[k]
         if k in ('home','cv'):
+            assert 'honors' in c.ids and award_ids<=c.ids
+            assert c.tags.count('honor-year')==len(build.honors)
+            assert build.honor_list(cv=k=='cv') in page
             assert 'NWO Open Technology Programme' in page and 'Intelligent Networking and Computing (iNECT)' in page
             assert 'IEEE Life Fellow' in page and 'Chinese Academy of Engineering' in page
             assert 'Major revision' not in page
