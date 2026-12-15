@@ -120,6 +120,19 @@ aside{align-self:start;position:sticky;top:calc(var(--header) + 30px)}
 .more,.sectionhead>a,.sectionhead>button,.print,.toplink{font-weight:500;display:inline-flex;align-items:center;gap:5px;font-size:15px}
 .rows,.schools,.papers,.group,.filters+.records{list-style:none;padding:0;margin-top:16px;border-top:1px solid var(--line)}
 .rows li{padding:11px 0;display:grid;grid-template-columns:126px minmax(0,1fr);gap:14px;border-bottom:1px solid var(--line)}
+.honor-list{margin-top:8px}
+.honor-year{display:grid;grid-template-columns:74px minmax(0,1fr);gap:12px;padding:12px 0}
+.honor-year+.honor-year{border-top:1px solid #e1eaee}
+.honor-year h3{font:600 16px/1.55 var(--body);font-variant-numeric:tabular-nums;color:var(--blue)}
+.honor-year ul{padding-left:1.1em;list-style:disc}
+.honor-year li{padding-left:.15em;scroll-margin-top:1rem;text-wrap:pretty}
+.honor-year li::marker{font-size:.78em;color:#668a9c}
+.honor-year li+li{margin-top:7px}
+.honor-year li:target{background:#eaf4f7;outline:4px solid #eaf4f7}
+.award-source{color:inherit;text-decoration:underline;text-decoration-color:#a3bfcb;text-underline-offset:3px}
+.award-source:hover{text-decoration-color:currentColor}
+@media screen and (max-width:560px){.honor-year{grid-template-columns:1fr;gap:5px}.honor-year li+li{margin-top:9px}}
+@media print{.honor-year{display:block;padding:5pt 0}.honor-year h3{font-size:10pt}.honor-year li+li{margin-top:2pt}.award-source{text-decoration:none}}
 time{color:var(--muted);font-weight:500;font-size:.95em}
 li.school{display:grid;grid-template-columns:98px minmax(0,1fr) auto;align-items:center;gap:18px;padding:19px 0;border-bottom:1px solid var(--line)}
 li.school img{width:65px;height:65px;object-fit:contain;margin:auto}
