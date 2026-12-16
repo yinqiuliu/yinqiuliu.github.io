@@ -298,12 +298,14 @@
     "2026": [
       {
         "id": "stanford",
-        "title": "World’s Top 2% Scientists, Stanford University and Elsevier"
+        "title": "World’s Top 2% Scientists, Stanford University and Elsevier",
+        "featured": true
       },
       {
         "id": "sps",
         "title": "IEEE Signal Processing Society Scholarship",
-        "keywords": "IEEE SPS"
+        "keywords": "IEEE SPS",
+        "featured": true
       },
       {
         "id": "cbdcom",
@@ -329,7 +331,8 @@
       {
         "id": "vts",
         "title": "IEEE Vehicular Technology Society Student Scholarship Award",
-        "keywords": "IEEE VTS"
+        "keywords": "IEEE VTS",
+        "featured": true
       },
       {
         "id": "wcsp",
@@ -342,7 +345,8 @@
       },
       {
         "id": "spcc",
-        "title": "First Place, IEEE ComSoc SPCC TC Student Competition"
+        "title": "First Place, IEEE ComSoc SPCC TC Student Competition",
+        "featured": true
       },
       {
         "id": "tnse",
@@ -399,7 +403,8 @@
     "2020": [
       {
         "id": "thesis",
-        "title": "First-Class Outstanding Undergraduate Thesis, Jiangsu Province, China"
+        "title": "First-Class Outstanding Undergraduate Thesis, Jiangsu Province, China",
+        "featured": true
       }
     ],
     "2018": [

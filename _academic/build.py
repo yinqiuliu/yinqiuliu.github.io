@@ -132,6 +132,8 @@ def honor_list(cv=False):
         for award in honors[year]:
             name=award['title']
             label=external(award['url'],name,'award-source',arr=False) if award.get('url') else h(name)
+            if award.get('featured'):
+                label=f'<strong>{label}</strong>'
             items.append(f'<li id="{prefix}honor-{h(award["id"])}">{label}</li>')
         blocks.append(f'<div class="honor-year"><h3>{h(year)}</h3><ul>{"".join(items)}</ul></div>')
     return (f'<section id="{prefix}honors" data-tab="honors">'+heading('honors','Honors and awards')+
