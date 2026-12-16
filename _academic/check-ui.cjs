@@ -93,7 +93,9 @@ object('#reset').fire('click')
 assert.equal(object('#empty').hidden,true)
 assert.equal(find('LAMeTA').length,1)
 for(const year of years) for(const kind of ['Journal','Conference','Preprint']){
-  assert.equal(find('',year.id,kind).length,items.filter(p=>p.kind===kind&&String(p.year)===year.id).length)
+  const count=items.filter(p=>p.kind===kind&&String(p.year)===year.id).length
+  assert.equal(find('',year.id,kind).length,count)
+  assert.equal(find(kind,year.id,kind).length,count)
 }
 jump('cv');jump('home')
 for(const b of buttons){

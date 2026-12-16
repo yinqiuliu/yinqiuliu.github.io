@@ -134,14 +134,13 @@ def venue_line(p):
 def paper(p):
     preprint=p['kind']=='Preprint'
     label=p['label'] if p['label'].startswith('ACM ') else ('arXiv' if preprint else 'IEEE '+p['label'])
-    category=p['kind']
     links=''.join(external(p[k],txt) for k,txt in [('doi','DOI'),('arxiv','arXiv'),('link','Scholar')] if p.get(k))
     fig=p['fig']
     title=external(p.get('doi') or p.get('arxiv') or p['link'],p['title'],arr=False) if p.get('link') else h(p['title'])
     actions=f'<div class="actions">{links}</div>' if links else ''
     return f'''<article class="paper" id="paper-{fig}" data-venue="{h(p['label'])}">
 <button class="thumb" aria-label="Enlarge figure for {h(p['title'])}" data-figure="art-{fig}"><img id="art-{fig}" src="{asset(fig)}" loading="lazy" alt="{h(p['caption'])}" data-credit="{h(p['source'])}"><span>Enlarge {icon('plus')}</span></button>
-<div><div class="meta"><span class="tag">{h(label)}</span>{metric_badge(p)} <span>{h(category)}</span></div>
+<div><div class="meta"><span class="tag">{h(label)}</span>{metric_badge(p)}</div>
 <h3>{title}</h3><p class="authors">{authors(p)}</p><p class="venue">{venue_line(p)}</p>{actions}</div></article>'''
 services=[
  ('2026–present','Editor, Intelligent Networking and Computing (iNECT)'),
@@ -265,7 +264,7 @@ def archive():
             if r['year']!=y:continue
             assert r['kind'] in ('Journal','Conference','Preprint','Other') and isinstance(y,int)
             assert urlparse(r['link']).netloc=='scholar.google.com'
-            group.append(f'''<li class="record" id="{record_id(r)}" data-kind="{r['kind']}" data-year="{y}"><div><div class="venue-pair"><span class="venue-label">{h(r['label'])}</span>{metric_badge(r)}</div> <small>{r['kind']}</small></div>
+            group.append(f'''<li class="record" id="{record_id(r)}" data-kind="{r['kind']}" data-year="{y}"><div class="venue-pair"><span class="venue-label">{h(r['label'])}</span>{metric_badge(r)}</div>
 <div><h3>{external(r['link'],r['title'],arr=False)}</h3> <p class="authors">{authors(r)}</p> <p class="venue">{venue_line(r)}</p></div>{icon('up')}</li>''')
         groups.append(f'<section class="yearblock"><h2>{y}</h2><ul class="group">'+''.join(group)+'</ul></section>')
     return f'''<div class="wide" id="publications"><div class="sectionhead">{heading('selected','Publications',1)}{external(scholar,'Google Scholar')}</div>
@@ -282,7 +281,7 @@ def cv():
         for logo,place,degree,mentor,dates,_,_ in profile[k]:
             entries+=f'<li><time>{h(dates)}</time><span>{h(degree)} · {h(place)} · {mentor_name(logo,mentor)}</span></li>'
         entries+='</ul>'
-    items=''.join('<li>'+ (external(p['link'],p['title'],arr=False) if p.get('link') else h(p['title']))+'. <i>'+h(p['venue'])+'</i>, '+str(p['year'])+(' · '+h(p['kind']) if p.get('status') and p['kind']!='Conference' else '')+role_note(p)+'.</li>' for p in profile['selected'])
+    items=''.join('<li>'+ (external(p['link'],p['title'],arr=False) if p.get('link') else h(p['title']))+'. <i>'+venue_line(p)+'</i>'+role_note(p)+'.</li>' for p in profile['selected'])
     return f'''<div id="cv" class="wide"><div class="sectionhead"><h1>Yinqiu Liu <span lang="zh-Hans">刘寅秋</span></h1><button class="print" id="print">{icon('print')} Print / PDF</button></div>
 <p class="subtle">Research Fellow · Nanyang Technological University, Singapore<br><a href="{email_href}">{email_display}</a> · {external(scholar,'Google Scholar')}</p>
 {heading('research','Research')}<p>{research_intro()}</p><p>{' '.join(h(r['summary']) for r in profile['directions'])}</p>
@@ -295,8 +294,8 @@ def page(key):
         js='<script>'+(FILES/'site.js').read_text()+'</script>'
         body=home()+archive()+cv()
     else:
-        css='<link rel="stylesheet" href="/assets/academic/site.css?v=13">'
-        js='<script src="/assets/academic/site.js?v=8"></script>'
+        css='<link rel="stylesheet" href="/assets/academic/site.css?v=14">'
+        js='<script src="/assets/academic/site.js?v=9"></script>'
         body={'home':home,'publications':archive,'cv':cv}[key]()
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

@@ -81,7 +81,7 @@ def check():
                 card=page.split('id="paper-'+p['fig']+'"',1)[1].split('</article>',1)[0]
                 meta=card.split('<div class="meta">',1)[1].split('</div>',1)[0]
                 assert build.metric_badge(p) and build.metric_badge(p) in meta
-                assert '>'+p['kind']+'</span>' in meta
+                assert meta.count('<span')==2 and not re.search(r'>(Journal|Conference)</span>',meta)
                 assert str(p['year']) not in re.sub('<[^>]+>','',meta)
                 assert '<p class="venue">'+build.venue_line(p)+'</p>' in card
             assert 'IEEE Conference on Computer Communications, 2027</p>' in page
@@ -100,7 +100,12 @@ def check():
             assert c.images.count('/assets/academic/skku.webp')==1
             assert 'experience' not in c.ids and c.tags.count('direction')==len(build.profile['directions'])
             assert c.tags.count('authorship')==sum(bool(build.role_note(p)) for p in build.profile['selected'])
+        if k=='cv':
+            assert not re.search(r' · (Journal|Conference)\b',page)
+            assert all('<i>'+build.venue_line(p)+'</i>' in page for p in build.profile['selected'])
         if k=='publications':
+            assert not re.search(r'>(Journal|Conference|Preprint)</small>',page)
+            assert 'kind' in c.ids and page.count('data-kind=')==len(a)
             assert c.tags.count('venue-label')==len(a)
             assert c.tags.count('venue-metric')==sum(bool(build.metric_text(p)) for p in a)
             assert not c.images and c.tags.count('record')==len(a)
