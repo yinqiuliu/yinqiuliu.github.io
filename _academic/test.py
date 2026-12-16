@@ -107,7 +107,9 @@ def check():
             assert not re.search(r'>(Journal|Conference|Preprint)</small>',page)
             assert 'kind' in c.ids and page.count('data-kind=')==len(a)
             assert c.tags.count('venue-label')==len(a)
-            assert c.tags.count('venue-metric')==sum(bool(build.metric_text(p)) for p in a)
+            assert 'venue-metric' not in c.tags
+            assert c.tags.count('yearblock')==len({r['year'] for r in a})
+            assert all('<p class="venue">'+build.h(r['venue'])+'</p>' in page for r in a)
             assert not c.images and c.tags.count('record')==len(a)
     for item in index:
         path,_,fragment=item['url'].partition('#')

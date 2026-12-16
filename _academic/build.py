@@ -238,7 +238,7 @@ def search_index():
         else:
             url=('' if PREVIEW else dest('publications'))+'#'+record_id(p)
         entries.append(dict(title=p['title'],url=url,detail=f"{p['label']} · {p['year']}",
-                            terms=' '.join([p['authors'],p['venue'],metric_text(p)]).strip()))
+                            terms=' '.join([p['authors'],p['venue'],metric_text(p) if 'fig' in p else '']).strip()))
     for year in sorted(honors,reverse=True):
         for award in honors[year]:
             entries.append(dict(title=award['title'],url=dest('honor-'+award['id']),
@@ -264,8 +264,8 @@ def archive():
             if r['year']!=y:continue
             assert r['kind'] in ('Journal','Conference','Preprint','Other') and isinstance(y,int)
             assert urlparse(r['link']).netloc=='scholar.google.com'
-            group.append(f'''<li class="record" id="{record_id(r)}" data-kind="{r['kind']}" data-year="{y}"><div class="venue-pair"><span class="venue-label">{h(r['label'])}</span>{metric_badge(r)}</div>
-<div><h3>{external(r['link'],r['title'],arr=False)}</h3> <p class="authors">{authors(r)}</p> <p class="venue">{venue_line(r)}</p></div>{icon('up')}</li>''')
+            group.append(f'''<li class="record" id="{record_id(r)}" data-kind="{r['kind']}" data-year="{y}"><div><span class="venue-label">{h(r['label'])}</span></div>
+<div><h3>{external(r['link'],r['title'],arr=False)}</h3> <p class="authors">{authors(r)}</p> <p class="venue">{h(r['venue'])}</p></div>{icon('up')}</li>''')
         groups.append(f'<section class="yearblock"><h2>{y}</h2><ul class="group">'+''.join(group)+'</ul></section>')
     return f'''<div class="wide" id="publications"><div class="sectionhead">{heading('selected','Publications',1)}{external(scholar,'Google Scholar')}</div>
 <p id="count" role="status" aria-live="polite" data-original="{count}">{count}</p>
@@ -294,7 +294,7 @@ def page(key):
         js='<script>'+(FILES/'site.js').read_text()+'</script>'
         body=home()+archive()+cv()
     else:
-        css='<link rel="stylesheet" href="/assets/academic/site.css?v=14">'
+        css='<link rel="stylesheet" href="/assets/academic/site.css?v=15">'
         js='<script src="/assets/academic/site.js?v=9"></script>'
         body={'home':home,'publications':archive,'cv':cv}[key]()
     return f'''<!doctype html>
