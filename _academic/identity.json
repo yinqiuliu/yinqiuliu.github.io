@@ -315,7 +315,8 @@
       },
       {
         "id": "icc-panel",
-        "title": "Travel grant for moderating the IEEE ICC Young Professionals Panel"
+        "title": "IEEE ComSoc Travel Grant (for YP Panel moderation)",
+        "keywords": "IEEE ICC Young Professionals Panel"
       },
       {
         "id": "tifs",
@@ -349,7 +350,8 @@
       },
       {
         "id": "globecom-panel",
-        "title": "Travel grant for moderating the IEEE GLOBECOM Young Professionals Panel"
+        "title": "IEEE ComSoc Travel Grant (for YP Panel moderation)",
+        "keywords": "IEEE GLOBECOM Young Professionals Panel"
       }
     ],
     "2024": [
