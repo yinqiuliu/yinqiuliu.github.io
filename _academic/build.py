@@ -252,6 +252,13 @@ def search_dialog():
 <span id="search-status" role="status"></span><ul id="site-results"></ul></dialog>
 <script type="application/json" id="site-index">{search_index()}</script>"""
 
+def archive_venue(r):
+    label=r['label']
+    if r['kind']=='Preprint' and label=='Preprint' and r['venue'].lower().startswith('arxiv'):
+        label='arXiv'
+    kind=f" <small>{h(r['kind'])}</small>" if label!=r['kind'] else ''
+    return f'<span class="venue-label">{h(label)}</span>{kind}'
+
 def archive():
     years=sorted(set(r['year'] for r in records),reverse=True)
     count=f'{len(records)} records &nbsp; / &nbsp; {min(years)} – {max(years)}'
@@ -264,7 +271,7 @@ def archive():
             if r['year']!=y:continue
             assert r['kind'] in ('Journal','Conference','Preprint','Other') and isinstance(y,int)
             assert urlparse(r['link']).netloc=='scholar.google.com'
-            group.append(f'''<li class="record" id="{record_id(r)}" data-kind="{r['kind']}" data-year="{y}"><div><span class="venue-label">{h(r['label'])}</span></div>
+            group.append(f'''<li class="record" id="{record_id(r)}" data-kind="{r['kind']}" data-year="{y}"><div>{archive_venue(r)}</div>
 <div><h3>{external(r['link'],r['title'],arr=False)}</h3> <p class="authors">{authors(r)}</p> <p class="venue">{h(r['venue'])}</p></div>{icon('up')}</li>''')
         groups.append(f'<section class="yearblock"><h2>{y}</h2><ul class="group">'+''.join(group)+'</ul></section>')
     return f'''<div class="wide" id="publications"><div class="sectionhead">{heading('selected','Publications',1)}{external(scholar,'Google Scholar')}</div>
@@ -294,7 +301,7 @@ def page(key):
         js='<script>'+(FILES/'site.js').read_text()+'</script>'
         body=home()+archive()+cv()
     else:
-        css='<link rel="stylesheet" href="/assets/academic/site.css?v=15">'
+        css='<link rel="stylesheet" href="/assets/academic/site.css?v=16">'
         js='<script src="/assets/academic/site.js?v=9"></script>'
         body={'home':home,'publications':archive,'cv':cv}[key]()
     return f'''<!doctype html>

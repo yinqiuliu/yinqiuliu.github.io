@@ -104,7 +104,13 @@ def check():
             assert not re.search(r' · (Journal|Conference)\b',page)
             assert all('<i>'+build.venue_line(p)+'</i>' in page for p in build.profile['selected'])
         if k=='publications':
-            assert not re.search(r'>(Journal|Conference|Preprint)</small>',page)
+            for r in a:
+                row=page.split('id="'+build.record_id(r)+'"',1)[1].split('</li>',1)[0]
+                assert build.archive_venue(r) in row
+                if r['kind']!=r['label'] or r['venue'].lower().startswith('arxiv'):
+                    assert '<small>'+r['kind']+'</small>' in row
+                assert '>'+r['kind']+'</span> <small>'+r['kind']+'</small>' not in row
+            assert 'class="tag"' not in page
             assert 'kind' in c.ids and page.count('data-kind=')==len(a)
             assert c.tags.count('venue-label')==len(a)
             assert 'venue-metric' not in c.tags
