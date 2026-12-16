@@ -1,5 +1,5 @@
 from pathlib import Path
-import json, base64, sys
+import json, base64, sys, re
 from html.parser import HTMLParser
 import sync, build
 from tempfile import TemporaryDirectory
@@ -31,6 +31,14 @@ def check():
     assert len({sync.citation(p['link']) for p in a})==len(a) and all(sync.citation(p['link']) for p in a)
     index=json.loads(build.search_index())
     assert len({item['url'] for item in index})==len(index)
+    for label in ('INFOCOM','ToN','TMC','JSAC','TIFS','SCIS'):
+        assert build.metric_text(next(r for r in a if r['label']==label))=='CCF A'
+    for label,value in [('COMST','IF 50.6'),('CSUR','IF 30.4')]:
+        assert build.metric_text(next(r for r in a if r['label']==label))==value
+    assert not any(build.metric_text(r) for r in a if r['kind']=='Preprint')
+    assert not build.metric_text(dict(kind='Conference',label='INFOCOM',venue='IEEE INFOCOM Workshops'))
+    assert not build.metric_text(dict(kind='Journal',label='WCM',venue='IEEE Wireless Communications Letters'))
+    assert build.venue_line(dict(venue='IEEE Example, 2025',year=2025))=='IEEE Example, 2025'
     awards=[a for group in build.honors.values() for a in group]
     award_ids={'honor-'+a['id'] for a in awards}
     assert len(awards)==len(award_ids)
@@ -69,7 +77,14 @@ def check():
             assert all(f'<option value="{p["label"]}">' in page for p in build.profile['selected'])
             assert page.index('id="news"')<page.index('id="research"')
             assert c.tags.count('exchange')==c.tags.count('scholar-card')==1
-            assert 'ACM CSUR</span><span>2025 &nbsp;·&nbsp; Journal' in page
+            for p in build.profile['selected']:
+                card=page.split('id="paper-'+p['fig']+'"',1)[1].split('</article>',1)[0]
+                meta=card.split('<div class="meta">',1)[1].split('</div>',1)[0]
+                assert build.metric_badge(p) and build.metric_badge(p) in meta
+                assert '>'+p['kind']+'</span>' in meta
+                assert str(p['year']) not in re.sub('<[^>]+>','',meta)
+                assert '<p class="venue">'+build.venue_line(p)+'</p>' in card
+            assert 'IEEE Conference on Computer Communications, 2027</p>' in page
             metrics=json.loads((build.HERE/'metrics.json').read_text())
             assert sync.valid_metrics(metrics) and build.scholar in c.links
             assert all(f"<b>{metrics[key]:,}</b>" in page for key in ('citations','h_index','i10_index'))
@@ -87,6 +102,7 @@ def check():
             assert c.tags.count('authorship')==sum(bool(build.role_note(p)) for p in build.profile['selected'])
         if k=='publications':
             assert c.tags.count('venue-label')==len(a)
+            assert c.tags.count('venue-metric')==sum(bool(build.metric_text(p)) for p in a)
             assert not c.images and c.tags.count('record')==len(a)
     for item in index:
         path,_,fragment=item['url'].partition('#')

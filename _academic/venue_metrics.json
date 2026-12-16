@@ -1,0 +1,35 @@
+{
+  "ccf_edition": 7,
+  "ccf_a": {
+    "Conference": [
+      "IEEE Conference on Computer Communications",
+      "IEEE International Conference on Computer Communications"
+    ],
+    "Journal": [
+      "IEEE Transactions on Networking",
+      "IEEE/ACM Transactions on Networking",
+      "IEEE Journal on Selected Areas in Communications",
+      "IEEE Transactions on Mobile Computing",
+      "IEEE Transactions on Information Forensics and Security",
+      "Science China Information Sciences"
+    ]
+  },
+  "jif_year": 2025,
+  "jif": {
+    "ACM Computing Surveys": "30.4",
+    "IEEE Communications Magazine": "8.3",
+    "IEEE Communications Surveys & Tutorials": "50.6",
+    "IEEE Internet of Things Journal": "8.7",
+    "IEEE Network": "8.8",
+    "IEEE Systems Journal": "4.9",
+    "IEEE Transactions on Cognitive Communications and Networking": "8.0",
+    "IEEE Transactions on Computational Social Systems": "4.6",
+    "IEEE Transactions on Consumer Electronics": "9.9",
+    "IEEE Transactions on Green Communications and Networking": "6.9",
+    "IEEE Transactions on Industrial Informatics": "9.8",
+    "IEEE Transactions on Intelligent Transportation Systems": "9.1",
+    "IEEE Transactions on Network Science and Engineering": "7.3",
+    "IEEE Transactions on Vehicular Technology": "7.5",
+    "IEEE Wireless Communications": "13.4"
+  }
+}

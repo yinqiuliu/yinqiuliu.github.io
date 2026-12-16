@@ -38,7 +38,7 @@ assert 'experience' not in home.ids and 'visits' in home.ids and 'education' in 
 assert home.classes.count('direction')==2 and home.classes.count('exchange')==1
 assert home.classes.count('section-title')==8 and home.classes.count('scholar-card')==1
 assert json.loads((site/'assets/academic/metrics.json').read_text())==json.loads((root/'_academic/metrics.json').read_text())
-assert len(selected)==home.classes.count('thumb')==home.classes.count('tag')
+assert len(selected)==home.classes.count('thumb')==home.classes.count('tag')==home.classes.count('venue-metric')
 assert all('/assets/academic/'+p['fig']+'.webp' in home.assets for p in selected)
 assert archive.classes.count('record')==len(papers) and not any(a.endswith('.webp') for a in archive.assets)
 assert {'/assets/academic/site.js','/assets/academic/site.css'} <= home.assets & archive.assets & cv.assets
