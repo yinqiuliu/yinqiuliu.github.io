@@ -67,7 +67,7 @@
   }
   const normalize = s => s.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   const search = one('#query'), year = one('#year'), kind = one('#kind'), chunks = many('.yearblock');
-  const data = many('.record').map(el => ({ el, text:normalize(el.textContent+' '+el.dataset.year), year:el.dataset.year, kind:el.dataset.kind }));
+  const data = many('.record').map(el => ({ el, text:normalize(el.textContent+' '+el.dataset.year+' '+el.dataset.kind), year:el.dataset.year, kind:el.dataset.kind }));
   function route() {
     const hash = location.hash.slice(1);
     const record = hash.startsWith('record-');
