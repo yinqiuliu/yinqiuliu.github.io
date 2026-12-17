@@ -19,6 +19,11 @@ METRICS = {'citations':'citations','hindex':'h_index','i10index':'i10_index'}
 def key(s):
     return re.sub(r'[\W_]+', '', unicodedata.normalize('NFKD',s).casefold())
 
+# Keep withdrawn entries out of both the previous deployment cache and Scholar updates.
+EXCLUDED_PAPERS = {
+    'KCdBiSMAAAAJ:zA6iFVUQeVQC': 'Efficient Micro-Segmentation Generation for Wireless Network Zero-Trust Security: A Graph Diffusion-Based Approach',
+}
+
 def citation(link):
     info=urlparse(link)
     if info.path!='/citations' or info.netloc not in ('','scholar.google.com'):
@@ -161,8 +166,8 @@ def venue_type(venue,known):
 
 def merge(known,incoming):
     # Preserve detailed titles, expanded author names, DOIs and editorial choices.
-    seen_ids={citation(r['link']) for r in known}
-    seen_titles={key(r['title']) for r in known}
+    seen_ids={citation(r['link']) for r in known} | set(EXCLUDED_PAPERS)
+    seen_titles={key(r['title']) for r in known} | {key(t) for t in EXCLUDED_PAPERS.values()}
     added=[]
     for row in incoming:
         cid=row.get('cid')

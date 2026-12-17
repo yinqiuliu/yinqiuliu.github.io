@@ -131,12 +131,19 @@ def check():
     assert sync.merge(combined,parser.rows)==combined
     assert sync.merge(a,[dict(parser.rows[0],cid='wrong:abc')])==a
     assert sync.merge(a,[dict(parser.rows[0],title=a[0]['title'])])==a
+    for cid,title in sync.EXCLUDED_PAPERS.items():
+        assert all(sync.citation(r['link'])!=cid and sync.key(r['title'])!=sync.key(title) for r in a)
+        # Scholar can change the metadata or re-index a paper under a different ID.
+        assert sync.merge(a,[dict(parser.rows[0],cid=cid)])==a
+        assert sync.merge(a,[dict(parser.rows[0],title=title.upper())])==a
     with TemporaryDirectory() as tmp:
         src=Path(tmp)/'source.json'
         src.write_text(json.dumps(a))
         cache=Path(tmp)/'published.json'
         out=Path(tmp)/'output.json'
-        cache.write_text(json.dumps(combined))
+        withdrawn=[dict(combined[0],link=sync.item_link(cid),title=title)
+                   for cid,title in sync.EXCLUDED_PAPERS.items()]
+        cache.write_text(json.dumps(combined+withdrawn))
         with patch.multiple(sync,SOURCE=src,PUBLIC=out,CACHED=cache),patch.object(sync,'download',side_effect=OSError),patch.object(sys,'argv',['sync.py','--refresh']):
             with redirect_stdout(StringIO()) as capture:
                 sync.run()
