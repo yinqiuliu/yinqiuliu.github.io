@@ -1,6 +1,7 @@
 from pathlib import Path
 import json, base64, sys, re
 from html.parser import HTMLParser
+from urllib.parse import urlsplit
 import sync, build
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -55,7 +56,7 @@ def check():
         if k!='publications':assert 'World’s Top 2% Scientists, Stanford University and Elsevier' in page
         assert 'NetAI' in page and 'Research Fellow' in page
         assert 'IEEE AIoTC' not in page and 'shipyard' not in page.lower() and 'researcher' not in page.lower()
-        assert all((build.ROOT/f[1:]).read_bytes()[8:12]==b'WEBP' for f in c.images)
+        assert all((build.ROOT/urlsplit(f).path.lstrip('/')).read_bytes()[8:12]==b'WEBP' for f in c.images)
         assert all((not link.startswith('#') or len(link)==1 or link[1:] in c.ids) for link in c.links)
         assert c.tags.count('section-title')==c.tags.count('section-icon')=={'home':8,'publications':1,'cv':6}[k]
         if k in ('home','cv'):
@@ -98,6 +99,7 @@ def check():
             assert c.schools==len(build.profile['education'])+len(build.profile['visits'])
             assert page.count('viewBox="10 15 127 129"')==1
             assert c.images.count('/assets/academic/skku.webp')==1
+            assert any(re.fullmatch(r'/assets/academic/seed\.webp\?v=[0-9a-f]{12}',url) for url in c.images)
             assert 'experience' not in c.ids and c.tags.count('direction')==len(build.profile['directions'])
             assert c.tags.count('authorship')==sum(bool(build.role_note(p)) for p in build.profile['selected'])
         if k=='cv':

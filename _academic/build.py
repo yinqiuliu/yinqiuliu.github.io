@@ -3,6 +3,7 @@ from pathlib import Path
 from html import escape as h
 import re, base64, sys, json
 from functools import lru_cache
+from hashlib import sha256
 from collections import Counter
 from datetime import date
 from urllib.parse import urlparse
@@ -38,7 +39,13 @@ exchange="""<div class="exchange" role="img" aria-label="AI agents optimize netw
 def asset(key):
     path=FILES/(key+'.webp')
     assert path.is_file() and path.parent==FILES
-    return ('data:image/webp;base64,'+base64.b64encode(path.read_bytes()).decode()) if PREVIEW else '/assets/academic/'+path.name
+    if PREVIEW:
+        return 'data:image/webp;base64,'+base64.b64encode(path.read_bytes()).decode()
+    url='/assets/academic/'+path.name
+    # The SEED paper figure replaced a slide at the same URL.
+    if key=='seed':
+        url+='?v='+sha256(path.read_bytes()).hexdigest()[:12]
+    return url
 def dest(key):
     if PREVIEW:return '#'+key
     if key=='about':return '/#top'
