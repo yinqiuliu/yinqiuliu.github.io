@@ -12,6 +12,7 @@ ROOT=HERE.parent
 FILES=ROOT/'assets'/'academic'
 PREVIEW='--preview' in sys.argv
 profile=json.loads((HERE/'identity.json').read_text())
+research_focus='Internet of Agents'
 records=json.loads((HERE/'scholar.json').read_text())
 icons=json.loads((HERE/'icons.json').read_text())
 venue_metrics=json.loads((HERE/'venue_metrics.json').read_text())
@@ -55,11 +56,8 @@ def authors(p):
 def direction(r):
     return f"""<article class="direction"><a href="#paper-{r['paper']}"><img src="{asset('agents')}" alt="" width="230" height="230"><h3>{h(r['title'])}</h3></a><p>{h(r['summary'])}</p></article>"""
 def research_intro():
-    text=h(profile['intro'][1])
-    for r in profile['directions']:
-        term=h(r['title'].replace('Agentic','agentic').replace('Networking','networking'))
-        text=text.replace(term,'<strong>'+term+'</strong>')
-    return text
+    term=h(research_focus)
+    return h(profile['intro'][1]).replace(term,f'<strong>{term}</strong>')
 more=f'<a class="more" href="{dest("publications")}">All publications {icon("right")}</a>'
 menu=[('about','About'),('news','News'),('research','Research'),('education','Education'),
       ('selected','Publications'),('service','Service'),('honors','Honors')]
@@ -219,7 +217,7 @@ def search_index():
     sections=[
         ('about','About Me','Yinqiu Liu · 刘寅秋',' '.join(profile['intro'])),
         ('news','News','Recent updates',terms(news)),
-        ('research','Research interests','Agentic AI and networking',' '.join(r['title']+' '+r['summary'] for r in profile['directions'])),
+        ('research','Research interests',research_focus,' '.join(r['title']+' '+r['summary'] for r in profile['directions'])),
         ('education','Education','Degrees and advisors',terms(profile['education'])),
         ('visits','Research visits','Visiting appointments and hosts',terms(profile['visits'])),
         ('selected','Selected publications','Papers and figures',''),
@@ -307,7 +305,7 @@ def page(key):
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title><meta name="theme-color" content="#006688">
-<meta name="description" content="Yinqiu Liu, Research Fellow at Nanyang Technological University. Agentic AI for Networking and Networking for Agentic AI.">
+<meta name="description" content="Yinqiu Liu is a Research Fellow at Nanyang Technological University studying the {h(research_focus)}.">
 {css}</head>
 <body id="top" data-page="{key}">{header()}
 <main class="shell" id="main">{body}</main>

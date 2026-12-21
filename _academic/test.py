@@ -70,7 +70,7 @@ def check():
         if k=='home':
             about=page.split('id="about">',1)[1].split('</section>',1)[0]
             assert all(build.h(line) in about for line in build.profile['intro'][2:])
-            assert all('<strong>'+term+'</strong>' in about for term in ('agentic AI for networking','networking for agentic AI'))
+            assert 'My research focuses on the <strong>Internet of Agents</strong>.' in about
             assert all('<p>'+build.h(r['summary'])+'</p>' in page for r in build.profile['directions'])
             assert {'venue-filter','venue-control','selected-list','venue-status'}<=c.ids
             assert page.count('data-venue=')==len(build.profile['selected'])
@@ -101,6 +101,7 @@ def check():
             assert 'experience' not in c.ids and c.tags.count('direction')==len(build.profile['directions'])
             assert c.tags.count('authorship')==sum(bool(build.role_note(p)) for p in build.profile['selected'])
         if k=='cv':
+            assert 'My research focuses on the <strong>Internet of Agents</strong>.' in page
             assert not re.search(r' · (Journal|Conference)\b',page)
             assert all('<i>'+build.venue_line(p)+'</i>' in page for p in build.profile['selected'])
         if k=='publications':
