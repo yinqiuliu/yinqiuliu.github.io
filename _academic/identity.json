@@ -97,8 +97,8 @@
       "doi": "https://doi.org/10.1109/JSAC.2025.3647412",
       "db": "https://dblp.org/rec/journals/jsac/ZhangLTWNSLS26",
       "fig": "covert",
-      "caption": "Prompt transmission between an edge agent and a language model",
-      "source": "Research presentation"
+      "caption": "Covert prompt transmission from Alice to Bob, with prompt compression, encryption and recovery",
+      "source": "Preprint · Fig. 1"
     },
     {
       "title": "Secure Multi-LLM Agentic AI and Agentification for Edge General Intelligence by Zero-Trust: A Survey",

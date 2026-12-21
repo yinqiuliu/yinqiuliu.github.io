@@ -42,8 +42,8 @@ def asset(key):
     if PREVIEW:
         return 'data:image/webp;base64,'+base64.b64encode(path.read_bytes()).decode()
     url='/assets/academic/'+path.name
-    # The SEED paper figure replaced a slide at the same URL.
-    if key=='seed':
+    # Version the figures that replaced presentation slides at the same URL.
+    if key in ('seed','covert'):
         url+='?v='+sha256(path.read_bytes()).hexdigest()[:12]
     return url
 def dest(key):

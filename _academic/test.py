@@ -1,5 +1,6 @@
 from pathlib import Path
 import json, base64, sys, re
+from hashlib import sha256
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
 import sync, build
@@ -99,7 +100,9 @@ def check():
             assert c.schools==len(build.profile['education'])+len(build.profile['visits'])
             assert page.count('viewBox="10 15 127 129"')==1
             assert c.images.count('/assets/academic/skku.webp')==1
-            assert any(re.fullmatch(r'/assets/academic/seed\.webp\?v=[0-9a-f]{12}',url) for url in c.images)
+            for fig in ('seed','covert'):
+                version=sha256((build.FILES/(fig+'.webp')).read_bytes()).hexdigest()[:12]
+                assert f'/assets/academic/{fig}.webp?v={version}' in c.images
             assert 'experience' not in c.ids and c.tags.count('direction')==len(build.profile['directions'])
             assert c.tags.count('authorship')==sum(bool(build.role_note(p)) for p in build.profile['selected'])
         if k=='cv':
